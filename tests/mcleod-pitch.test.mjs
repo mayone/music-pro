@@ -123,6 +123,17 @@ test('no pitch for silence, a constant signal and white noise', () => {
   assert.equal(detect(whiteNoise()).freq, -1)
 })
 
+test('no pitch when a DC offset keeps the NSDF above 0 at every lag', () => {
+  const E2 = 82.407
+  const detect = createMcLeodPitchDetector({ sampleRate: 44100 })
+  const samples = tone(44100, [[E2, 0.4]])
+  assertClose(detect(samples).freq, E2, 0.1, 'freq without the offset')
+
+  const offset = samples.map((value) => value + 0.5)
+  assert.ok(normalizedSquareDifference(offset).every((value) => value > 0), 'setup: the NSDF is above 0 at every lag')
+  assert.deepEqual(detect(offset), { freq: -1, probability: 0 })
+})
+
 test('no pitch below 80 Hz', () => {
   const detect = createMcLeodPitchDetector({ sampleRate: 44100 })
   assert.equal(detect(tone(44100, [[70, 1]])).freq, -1)
