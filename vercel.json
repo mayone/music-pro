@@ -11,6 +11,7 @@
       "dest": "https://musiclab.chromeexperiments.com/Song-Maker/save",
       "transforms": [
         { "type": "request.headers", "op": "delete", "target": { "key": "cookie" } },
+        { "type": "request.headers", "op": "delete", "target": { "key": "x-vercel-protection-bypass" } },
         { "type": "response.headers", "op": "set", "target": { "key": "content-security-policy" }, "args": "sandbox" },
         { "type": "response.headers", "op": "set", "target": { "key": "x-content-type-options" }, "args": "nosniff" }
       ]
@@ -21,6 +22,7 @@
       "dest": "https://musiclab.chromeexperiments.com/Song-Maker/data/$1",
       "transforms": [
         { "type": "request.headers", "op": "delete", "target": { "key": "cookie" } },
+        { "type": "request.headers", "op": "delete", "target": { "key": "x-vercel-protection-bypass" } },
         { "type": "response.headers", "op": "set", "target": { "key": "content-security-policy" }, "args": "sandbox" },
         { "type": "response.headers", "op": "set", "target": { "key": "x-content-type-options" }, "args": "nosniff" },
         { "type": "response.headers", "op": "set", "target": { "key": "content-type" }, "args": "application/json" }
@@ -32,6 +34,7 @@
       "dest": "https://storage.googleapis.com/song-maker-midifiles-prod/$1.mid",
       "transforms": [
         { "type": "request.headers", "op": "delete", "target": { "key": "cookie" } },
+        { "type": "request.headers", "op": "delete", "target": { "key": "x-vercel-protection-bypass" } },
         { "type": "response.headers", "op": "set", "target": { "key": "content-security-policy" }, "args": "sandbox" },
         { "type": "response.headers", "op": "set", "target": { "key": "x-content-type-options" }, "args": "nosniff" }
       ]
