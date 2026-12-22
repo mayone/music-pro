@@ -20,6 +20,14 @@ function isExternal(dest) {
   return Boolean(dest) && !/^\/(?!\/)/.test(dest)
 }
 
+function forwardedSearch(route, search) {
+  const query = new URLSearchParams(search)
+  for (const { type, op, target } of route.transforms ?? []) {
+    if (type === 'request.query' && op === 'delete') query.delete(target.key)
+  }
+  return query.size ? `?${query}` : ''
+}
+
 function resolve(method, url) {
   const { pathname, search } = new URL(url, 'https://site.test')
   for (const route of routes) {
@@ -36,7 +44,7 @@ function resolve(method, url) {
     const dest = fill(route.dest)
     const location = fill(route.headers?.Location)
     return {
-      dest: isExternal(dest) ? dest + search : dest,
+      dest: isExternal(dest) ? dest + forwardedSearch(route, search) : dest,
       status: route.status,
       location: location && location + search,
       responseHeaders: responseHeaders(route),
@@ -135,6 +143,17 @@ test('forwards the query of a forwarded request, because Vercel matches only the
     resolve('GET', '/song-maker-midifiles-prod/6050462171791360.mid?x=1').dest,
     'https://storage.googleapis.com/song-maker-midifiles-prod/6050462171791360.mid?x=1',
   )
+})
+
+test('drops the protection bypass secret from a forwarded query and keeps the rest', () => {
+  for (const [method, path] of [
+    ['POST', '/Song-Maker/save'],
+    ['POST', '/Song-Maker/data/6050462171791360'],
+    ['GET', '/song-maker-midifiles-prod/6050462171791360.mid'],
+  ]) {
+    const { dest } = resolve(method, `${path}?x-vercel-protection-bypass=secret&x=1`)
+    assert.equal(new URL(dest).search, '?x=1', `${method} ${path}`)
+  }
 })
 
 test('serves Song Maker for song and embed links', () => {
