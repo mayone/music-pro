@@ -87,11 +87,12 @@ test('has exactly three forwarding routes', () => {
   assert.equal(forwardRoutes.length, 3)
 })
 
-test('deletes the cookie header and both forms of the protection bypass secret on every forwarded request', () => {
+test('deletes the cookie and referer headers and both forms of the protection bypass secret on every forwarded request', () => {
   for (const route of forwardRoutes) {
     const requestTransforms = route.transforms.filter((transform) => transform.type.startsWith('request.'))
     assert.deepEqual(requestTransforms, [
       { type: 'request.headers', op: 'delete', target: { key: 'cookie' } },
+      { type: 'request.headers', op: 'delete', target: { key: 'referer' } },
       { type: 'request.headers', op: 'delete', target: { key: 'x-vercel-protection-bypass' } },
       { type: 'request.query', op: 'delete', target: { key: 'x-vercel-protection-bypass' } },
     ])
