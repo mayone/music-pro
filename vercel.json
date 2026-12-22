@@ -12,6 +12,7 @@
       "transforms": [
         { "type": "request.headers", "op": "delete", "target": { "key": "cookie" } },
         { "type": "request.headers", "op": "delete", "target": { "key": "x-vercel-protection-bypass" } },
+        { "type": "request.query", "op": "delete", "target": { "key": "x-vercel-protection-bypass" } },
         { "type": "response.headers", "op": "set", "target": { "key": "content-security-policy" }, "args": "sandbox" },
         { "type": "response.headers", "op": "set", "target": { "key": "x-content-type-options" }, "args": "nosniff" }
       ]
@@ -23,6 +24,7 @@
       "transforms": [
         { "type": "request.headers", "op": "delete", "target": { "key": "cookie" } },
         { "type": "request.headers", "op": "delete", "target": { "key": "x-vercel-protection-bypass" } },
+        { "type": "request.query", "op": "delete", "target": { "key": "x-vercel-protection-bypass" } },
         { "type": "response.headers", "op": "set", "target": { "key": "content-security-policy" }, "args": "sandbox" },
         { "type": "response.headers", "op": "set", "target": { "key": "x-content-type-options" }, "args": "nosniff" },
         { "type": "response.headers", "op": "set", "target": { "key": "content-type" }, "args": "application/json" }
@@ -35,6 +37,7 @@
       "transforms": [
         { "type": "request.headers", "op": "delete", "target": { "key": "cookie" } },
         { "type": "request.headers", "op": "delete", "target": { "key": "x-vercel-protection-bypass" } },
+        { "type": "request.query", "op": "delete", "target": { "key": "x-vercel-protection-bypass" } },
         { "type": "response.headers", "op": "set", "target": { "key": "content-security-policy" }, "args": "sandbox" },
         { "type": "response.headers", "op": "set", "target": { "key": "x-content-type-options" }, "args": "nosniff" }
       ]
