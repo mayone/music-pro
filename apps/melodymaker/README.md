@@ -33,4 +33,4 @@ npm install -g webpack-cli
 
 ## License
 
-Modified from Google's Apache-2.0 code (see [LICENSE](LICENSE)). [CHANGES.md](CHANGES.md) lists the changed files. Some parts have other licenses; see [Licenses in the root README](../../README.md#licenses).
+Modified from Google's Apache-2.0 code (see [LICENSE](LICENSE)). [CHANGES.md](CHANGES.md) lists the changed files.
