@@ -13,3 +13,7 @@ Piano Roll requires Node.js 22.15 or later and pnpm to build (tested with Node.j
 2. Go to http://localhost:9000/
 
 To host the production build, serve `index.html`, `dist/` and `midi/` from a web server. A page opened from a `file://` URL can't load the other songs, because Chrome blocks those requests.
+
+## License
+
+Modified from Google's Apache-2.0 code (see [LICENSE](LICENSE)). [CHANGES.md](CHANGES.md) lists the changed files. Some parts have other licenses; see [Licenses in the root README](../../README.md#licenses).
