@@ -17,6 +17,8 @@ export class SoundTrack {
 
             this.track.on('remove', e => this.removeNote(e))
 
+            this.track.on('clear', () => this.clear())
+
             this.track.on('touch', (noteObj) => {
                 if (!isNaN(noteObj.pitch) && !this.hotMic) {
                     if (midiTrack.getEvent(noteObj.time, noteObj.pitch)) {

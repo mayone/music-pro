@@ -62,6 +62,7 @@ export class Cloud {
     }
     async load(id) {
         this.emitter.emit('load-start', id)
+        this.loadingId = id
         //get the midi file and midi data from the url
         const midiPromise = fetch(`${MIDI_FILES_URL_PATH}/${id}.mid`,).then(ret => {
             if (ret.ok) {
@@ -82,13 +83,14 @@ export class Cloud {
         })
 
         const [midiBuffer, songData] = await Promise.all([midiPromise, dataPromise])
-
+        if (id !== this.loadingId) return
 
         //set the options
         this.options.fromJSON(songData)
 
         //decode the midi
         this.midiData.decode(midiBuffer, this.options)
+        this.emitter.emit('load-success', id)
     }
     clear() {
         this.url.clear()

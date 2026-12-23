@@ -178,6 +178,7 @@ export class MidiTrack extends EventEmitter {
 
     clear() {
         this.timeline = new IntervalTimeline()
+        this.emit('clear')
     }
 
     get highestNote() {
