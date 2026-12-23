@@ -4,7 +4,6 @@ export class History {
     constructor() {
         this.events = []
         bus.on('history:push', (...args) => this.push(...args))
-        bus.on('history:undo', (...args) => this.undo(...args))
     }
 
     push(event) {
@@ -22,10 +21,13 @@ export class History {
             return bus.emit('history:pop:' + event.type, event)
         }
         // Otherwise loop through rest of the events until the 'start' tag
+        let changed = false
         while (event && event.type !== 'start') {
             bus.emit('history:pop:' + event.type, event)
+            changed = true
             event = this.pop()
         }
+        return changed
     }
 
     clear() {

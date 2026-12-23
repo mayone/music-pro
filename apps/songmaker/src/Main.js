@@ -23,7 +23,7 @@ import { SongOptions } from 'data/SongOptions'
 import { MidiData } from 'midi/Data'
 import { History } from 'history/History'
 
-new History()
+const history = new History()
 const songOptions = new SongOptions()
 const midiData = new MidiData()
 songOptions.on('load-success', () => {
@@ -248,13 +248,7 @@ bottom.on('tempo', tempo => {
     grid.updateTempo(tempo)
 })
 bottom.on('undo', () => {
-    bus.emit('history:undo')
-    if (midiData.instrument.timeline._length + midiData.percussion.timeline._length < 1) {
-        bottom.disableSaveButton(true)
-    } else {
-        bottom.disableSaveButton(false)
-    }
-    console.log("hello")
+    if (history.undo()) onSongChanged()
 })
 bottom.on('save', () => {
     topBar.triggerShare()
