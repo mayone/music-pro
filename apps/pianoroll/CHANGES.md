@@ -1,0 +1,34 @@
+# Changes to Piano Roll
+
+This folder is a modified version of [`pianoroll` from googlecreativelab/chrome-music-lab at `fd9aa84`](https://github.com/googlecreativelab/chrome-music-lab/tree/fd9aa84c7568b98f0c4a3ff6c742d98248bb14ed/pianoroll), licensed under the Apache License 2.0 (see `LICENSE`).
+
+The Music Pro contributors changed the files listed below. For the details of each change, see the [git history](https://github.com/mayone/music-pro/commits/main/apps/pianoroll). When you change another file that came from upstream, add it to this list.
+
+## Changed files
+
+- `README.md`
+- `app/Main.js`
+- `app/fileplayer/Player.js`
+- `app/interface/Interface.js`
+- `app/interface/Loader.js`
+- `app/interface/Orientation.js`
+- `app/interface/Overlay.js`
+- `app/interface/PlayButton.js`
+- `app/interface/SoundSelection.js`
+- `app/mic/Microphone.js`
+- `app/mic/Overlay.js`
+- `app/mic/Waveform.js`
+- `app/roll/Note.js`
+- `app/roll/Roll.js`
+- `app/roll/Score.js`
+- `app/sound/Piano.js`
+- `app/sound/Player.js`
+- `app/sound/Synth.js`
+- `index.html`
+- `package.json`
+- `style/interface.scss`
+- `style/loading.scss`
+- `style/main.scss`
+- `style/mic.scss`
+- `style/roll.scss`
+- `webpack.config.js`
