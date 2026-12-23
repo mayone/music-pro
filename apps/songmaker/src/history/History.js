@@ -4,6 +4,7 @@ export class History {
     constructor() {
         this.events = []
         bus.on('history:push', (...args) => this.push(...args))
+        bus.on('history:clear', () => this.clear())
     }
 
     push(event) {
