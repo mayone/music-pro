@@ -28,7 +28,7 @@ test('a good save reports the song and moves the address to it', async (t) => {
 })
 
 const failures = {
-  'a 500': async () => new Response('error', { status: 500 }),
+  'a 500': async () => Response.json(savedSong, { status: 500 }),
   'a lost connection': async () => {
     throw new TypeError('Failed to fetch')
   },
@@ -47,13 +47,13 @@ for (const [name, answer] of Object.entries(failures)) {
 
 test('a save without an answer fails after 30 seconds', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
-  const { events, finished } = startSave(t, (url, { signal }) => new Promise((resolve, reject) => {
+  const { events } = startSave(t, (url, { signal }) => new Promise((resolve, reject) => {
     signal.addEventListener('abort', () => reject(signal.reason))
   }))
   t.mock.timers.tick(29_999)
   await new Promise(setImmediate)
   assert.deepEqual(events, [])
   t.mock.timers.tick(1)
-  await finished
+  await new Promise(setImmediate)
   assert.deepEqual(events, [['save-error']])
 })
