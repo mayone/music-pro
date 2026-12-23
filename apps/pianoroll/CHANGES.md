@@ -2,7 +2,7 @@
 
 This folder is a modified version of [`pianoroll` from googlecreativelab/chrome-music-lab at `fd9aa84`](https://github.com/googlecreativelab/chrome-music-lab/tree/fd9aa84c7568b98f0c4a3ff6c742d98248bb14ed/pianoroll), licensed under the Apache License 2.0 (see `LICENSE`).
 
-The Music Pro contributors changed the files listed below. For the details of each change, see the [git history](https://github.com/mayone/music-pro/commits/main/apps/pianoroll). When you change another file that came from upstream, add it to this list.
+The Music Pro contributors changed the files listed below. To see what changed in a file, compare it with the same file in the upstream folder above. The commits from before the move to `apps/` are in the [history of the old folder](https://github.com/mayone/music-pro/commits/main/chrome-music-lab/pianoroll). When you change another file that came from upstream, add it to this list.
 
 ## Changed files
 
