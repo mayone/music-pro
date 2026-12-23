@@ -10,6 +10,8 @@ export const SITE_URL_PATH = '/songmaker'
 // and Vercel (routes in the root vercel.json) forward these paths to it.
 export const SAVE_URL_PATH = '/Song-Maker/save'
 
+export const SAVE_TIMEOUT_MS = 30000
+
 export const MIDI_URL_PATH = `${SITE_URL_PATH}/midi`
 
 export const DATA_URL_PATH = '/Song-Maker/data'

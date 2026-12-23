@@ -257,8 +257,8 @@ bottom.on('undo', () => {
     console.log("hello")
 })
 bottom.on('save', () => {
-    cloud.save()
     topBar.triggerShare()
+    cloud.save()
 })
 bottom.on('stop', () => {
     sound.stop()
@@ -344,6 +344,11 @@ import { Cloud } from 'cloud/Cloud'
 const cloud = new Cloud(songOptions, midiData)
 cloud.emitter.on('save-success', (data) => {
     topBar.triggerShare(data)
+})
+cloud.emitter.on('save-error', (error) => {
+    console.error(error)
+    bottom.songChanged = true
+    topBar.modals.share.showSaveError()
 })
 
 ///////////////////////////////////////////////////////////////////////////////

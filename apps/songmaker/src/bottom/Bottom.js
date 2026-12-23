@@ -172,8 +172,9 @@ export class Bottom extends EventEmitter {
         this.saveButton.textContent = 'Save'
         this.saveButton.addEventListener('click', e => {
             e.preventDefault()
-            this.emit(this.songChanged ? 'save' : 'share')
+            const changed = this.songChanged
             this.songChanged = false
+            this.emit(changed ? 'save' : 'share')
             GA.track({ eventCategory: 'bottom', eventLabel: 'save' })
         })
 

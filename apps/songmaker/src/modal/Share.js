@@ -10,7 +10,7 @@ export class ShareModal extends Modal {
 
         this.showShareEmbed = false
         this.element.classList.add('open-share')
-        this.expandable = document.getElementById('share-modal')
+        this.expandable = this.element.querySelector('#share-modal')
         this.setUpButtons()
         this.toggleShareState(true)
         this.shortUrl = ''
@@ -26,17 +26,17 @@ export class ShareModal extends Modal {
     }
 
     exportStart() {
-        document.getElementById('download-wav').style.pointerEvents = 'none'
-        document.getElementById('download-wav').innerText = 'Loading…'
+        this.element.querySelector('#download-wav').style.pointerEvents = 'none'
+        this.element.querySelector('#download-wav').innerText = 'Loading…'
     }
 
     exportEnd() {
-        document.getElementById('download-wav').style.pointerEvents = 'auto'
-        document.getElementById('download-wav').innerText = 'Download Wav'
+        this.element.querySelector('#download-wav').style.pointerEvents = 'auto'
+        this.element.querySelector('#download-wav').innerText = 'Download Wav'
     }
 
     setTryCopy(btnId, selectorStr) {
-        document.getElementById(btnId).addEventListener('click', (e) => {
+        this.element.querySelector(`#${btnId}`).addEventListener('click', (e) => {
             this.selectAndCopy(this.expandable.querySelector(selectorStr))
             GA.track({ eventCategory: 'share', eventLabel: 'copy:' + selectorStr.replace('.', '').replace('-', '_') })
         })
@@ -88,7 +88,7 @@ export class ShareModal extends Modal {
         })
         this.setTryCopy('copy-link', '.short-url')
         this.setTryCopy('copy-iframe', '.iframe-code')
-        document.getElementById('share-facebook').addEventListener('click', () => {
+        this.element.querySelector('#share-facebook').addEventListener('click', () => {
             const text = 'Check out this song I created with Song Maker%20%23songmaker'
             const fbURL = `https://www.facebook.com/sharer.php?u=${this.shortUrl}&quote=${text}`
             this.popup(fbURL, 570, 520)
@@ -96,7 +96,7 @@ export class ShareModal extends Modal {
             GA.track({ eventCategory: 'share', eventLabel: 'facebook' })
         })
 
-        document.getElementById('share-twitter').addEventListener('click', () => {
+        this.element.querySelector('#share-twitter').addEventListener('click', () => {
             const text = 'Check out this song I created with Song Maker → ' + this.shortUrl + '%20%23songmaker'
             const twitURL = `https://twitter.com/intent/tweet?text=${text}`
             this.popup(twitURL, 253, 600)
@@ -104,19 +104,19 @@ export class ShareModal extends Modal {
             GA.track({ eventCategory: 'share', eventLabel: 'twitter' })
         })
 
-        document.getElementById('download-midi').addEventListener('click', () => {
+        this.element.querySelector('#download-midi').addEventListener('click', () => {
             //window.open('https://storage.googleapis.com/song-maker-midifiles-prod/'+ this.currentId +'.mid')
             this.emit('request-midi')
             GA.track({ eventCategory: 'share', eventLabel: 'download_midi' })
         })
 
-        document.getElementById('download-wav').addEventListener('click', () => {
+        this.element.querySelector('#download-wav').addEventListener('click', () => {
             this.emit('request-wav', this.currentId)
             GA.track({ eventCategory: 'share', eventLabel: 'download_wav' })
         })
 
         if (/Edge\/\d./i.test(navigator.userAgent)) {
-            document.getElementById('download-wav').style.display = 'none'
+            this.element.querySelector('#download-wav').style.display = 'none'
         }
     }
 
@@ -137,6 +137,7 @@ export class ShareModal extends Modal {
         var embedCode = '<iframe width="560" height="315" src="' + `${siteUrl}/embed/` + result.id + '" frameborder="0" allowfullscreen></iframe>'
         this.currentId = result.id
         this.element.classList.add('data-loaded')
+        this.expandable.classList.remove('save-failed')
         this.element.querySelector('.saved-circle').classList.add('done')
         this.shortUrl = songUrl
         sUrl.value = songUrl
@@ -144,11 +145,14 @@ export class ShareModal extends Modal {
         embedArea.value = embedCode
     }
 
-    populateSaveData(data) {
-        data.then(result => {
-            window.saveDataFromCloud = result
-            this.populateData(result)
-        })
+    populateSaveData(result) {
+        window.saveDataFromCloud = result
+        this.populateData(result)
+    }
+
+    showSaveError() {
+        this.element.classList.add('data-loaded')
+        this.expandable.classList.add('save-failed')
     }
 
     popup(url, height, width) {
