@@ -32,7 +32,7 @@ Sounds travel through the air like waves through water – but a lot faster. The
 
 ## Build the site
 
-The site needs Node.js 26 and pnpm 12.29.0. `pnpm build` at the repo root builds Song Maker, Arpeggios and Piano Roll and puts the whole site, with the landing page from `site/`, into `out/`. `pnpm test` runs the tests in `tests/`.
+The site needs Node.js 26 and pnpm 12.29.0. `pnpm build` at the repo root builds Song Maker, Arpeggios and Piano Roll and puts the whole site, with the landing page from `site/`, into `out/`. `pnpm test` runs the tests in `tests/`. GitHub Actions runs them on every pull request and on every push to `main`.
 
 ## Licenses
 
