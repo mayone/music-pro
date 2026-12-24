@@ -252,6 +252,7 @@ bottom.on('undo', () => {
 })
 bottom.on('save', () => {
     topBar.triggerShare()
+    topBar.modals.share.showLoading()
     cloud.save()
 })
 bottom.on('stop', () => {

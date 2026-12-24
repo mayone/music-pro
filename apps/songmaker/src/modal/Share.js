@@ -150,6 +150,11 @@ export class ShareModal extends Modal {
         this.populateData(result)
     }
 
+    showLoading() {
+        this.element.classList.remove('data-loaded')
+        this.expandable.classList.remove('save-failed')
+    }
+
     showSaveError() {
         this.element.classList.add('data-loaded')
         this.expandable.classList.add('save-failed')
