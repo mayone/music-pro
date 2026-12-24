@@ -110,6 +110,7 @@ function onSongChanged() {
 
 function onSettingsUpdate(options, clear = false) {
     let prevOptions = songOptions.toJSON()
+    if (!clear && JSON.stringify(options) === JSON.stringify(prevOptions)) return
     bus.emit('history:push', {
         type: 'save',
         options: prevOptions,
