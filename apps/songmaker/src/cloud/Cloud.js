@@ -1,4 +1,4 @@
-import { SAVE_URL_PATH, MIDI_URL_PATH, DATA_URL_PATH, SITE_URL_PATH, MIDI_FILES_URL_PATH } from 'data/Config'
+import { SAVE_URL_PATH, SAVE_TIMEOUT_MS, MIDI_URL_PATH, DATA_URL_PATH, SITE_URL_PATH, MIDI_FILES_URL_PATH } from 'data/Config'
 import { Url } from './Url'
 import { EventEmitter } from 'events'
 
@@ -32,35 +32,46 @@ export class Cloud {
     }
 
     async save() {
-        // post the data
-        const form = new FormData()
-        form.append('midi', this.midiData.encode(this.options))
-        form.append('data', JSON.stringify(this.options.toJSON()))
+        const controller = new AbortController()
+        const timer = setTimeout(() => controller.abort(new Error('the save timed out')), SAVE_TIMEOUT_MS)
+        let song
+        this.url.held = true
+        this.currentLoad = null
+        try {
+            // post the data
+            const form = new FormData()
+            form.append('midi', this.midiData.encode(this.options))
+            form.append('data', JSON.stringify(this.options.toJSON()))
 
-        const response = await fetch(SAVE_URL_PATH, {
-            method: 'POST',
-            body: form
-        }).then(ret => {
-            if (ret.ok) {
-                var rj = ret.json()
-                this.emitter.emit('save-success', rj)
-                return rj
-            } else {
-                throw new Error(`could not post file: ${ret.status}`)
-            }
-        })
+            const response = await fetch(SAVE_URL_PATH, {
+                method: 'POST',
+                body: form,
+                signal: controller.signal
+            })
+            if (!response.ok) throw new Error(`could not post file: ${response.status}`)
+            song = await response.json()
+            if (!song.id) throw new Error('the save answer has no song id')
+        } catch (error) {
+            this.emitter.emit('save-error', error)
+            return
+        } finally {
+            clearTimeout(timer)
+            this.url.release()
+        }
 
         //apply the url
-        this.url.setId(response.id)
+        this.url.setId(song.id)
+        this.emitter.emit('save-success', song)
     }
     async load(id) {
         this.emitter.emit('load-start', id)
+        const load = this.currentLoad = {}
         //get the midi file and midi data from the url
         const midiPromise = fetch(`${MIDI_FILES_URL_PATH}/${id}.mid`,).then(ret => {
             if (ret.ok) {
                 return ret.arrayBuffer()
             } else {
-                window.location = `${SITE_URL_PATH}/`
+                if (load === this.currentLoad) window.location = `${SITE_URL_PATH}/`
                 throw new Error(`could not load midi file ${id}`)
             }
         })
@@ -69,21 +80,23 @@ export class Cloud {
             if (ret.ok) {
                 return ret.json()
             } else {
-                window.location = `${SITE_URL_PATH}/`
+                if (load === this.currentLoad) window.location = `${SITE_URL_PATH}/`
                 throw new Error(`could not load data file ${id}`)
             }
         })
 
         const [midiBuffer, songData] = await Promise.all([midiPromise, dataPromise])
-
+        if (load !== this.currentLoad) return
 
         //set the options
         this.options.fromJSON(songData)
 
         //decode the midi
         this.midiData.decode(midiBuffer, this.options)
+        this.emitter.emit('load-success', id)
     }
     clear() {
+        this.currentLoad = null
         this.url.clear()
     }
 }

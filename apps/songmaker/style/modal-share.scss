@@ -93,9 +93,19 @@
   font-size: 18px;
 }
 
-#share-modal #share-saved {
+#share-modal #share-saved,
+#share-modal #share-failed {
   padding: 100px 0;
   color: $label-gray;
+}
+
+#share-modal #share-failed,
+#share-modal.save-failed #share-saved {
+  display: none;
+}
+
+#share-modal.save-failed #share-failed {
+  display: block;
 }
 
 #share-modal #share-saved .short-url {

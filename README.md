@@ -34,6 +34,8 @@ Sounds travel through the air like waves through water – but a lot faster. The
 
 The site needs Node.js 26 and pnpm 12.29.0. `pnpm build` at the repo root builds Song Maker, Arpeggios and Piano Roll and puts the whole site, with the landing page from `site/`, into `out/`. `pnpm test` runs the tests in `tests/`. GitHub Actions runs them on every pull request and on every push to `main`.
 
+The Song Maker tests need the packages that `pnpm build` installs. Run `pnpm build` once before `pnpm test`.
+
 ## Licenses
 
 - `apps/arpeggios`, `apps/melodymaker`, `apps/soundwaves`: code from googlecreativelab/chrome-music-lab at `fd9aa84`, Apache License 2.0 (see `LICENSE` in each folder). We changed some of the files; `CHANGES.md` in each folder lists them. The libraries under `third_party/` keep their own licenses (MIT; see the license file or `package.json` in each one). The `examples/` and `test/` folders of `apps/arpeggios/third_party/Tone.js/` also contain other libraries with their own licenses, for example p5.js 0.4.8 (LGPL-2.1). `apps/arpeggios/audio/` and `apps/arpeggios/fonts/` were copied from the Chrome Music Lab site in [#15](https://github.com/mayone/music-pro/pull/15); their license has not been checked.

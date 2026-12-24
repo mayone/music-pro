@@ -9,7 +9,7 @@ export class Url extends EventEmitter {
         this.currentURL = window.location.pathname
         //check for changes in the URL, notify when there is
         rAF(() => {
-            if (window.location.pathname !== this.currentURL) {
+            if (!this.held && window.location.pathname !== this.currentURL) {
                 this.currentURL = window.location.pathname
                 //parse the ID
                 this.notifyChange()
@@ -37,6 +37,10 @@ export class Url extends EventEmitter {
     setId(id) {
         this.currentURL = `${SITE_URL_PATH}/song/${id}`
         window.history.pushState({}, `Song ${id}`, this.currentURL)
+    }
+    release() {
+        this.held = false
+        if (window.location.pathname !== this.currentURL) window.history.pushState({}, 'Song Maker', this.currentURL)
     }
     clear() {
         this.currentURL = `${SITE_URL_PATH}/`

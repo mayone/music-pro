@@ -35,6 +35,7 @@ export class AbstractInstrument extends EventEmitter {
         // Midi Track Events
         this.midiTrack.on('add', (...args) => this.onMidiTrackAdd(...args))
         this.midiTrack.on('remove', (...args) => this.onMidiTrackRemove(...args))
+        this.midiTrack.on('clear', () => this.notes.reset(this.cols, this.rows))
     }
 
     get cols() {

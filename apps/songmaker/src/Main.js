@@ -23,7 +23,7 @@ import { SongOptions } from 'data/SongOptions'
 import { MidiData } from 'midi/Data'
 import { History } from 'history/History'
 
-new History()
+const history = new History()
 const songOptions = new SongOptions()
 const midiData = new MidiData()
 songOptions.on('load-success', () => {
@@ -248,17 +248,12 @@ bottom.on('tempo', tempo => {
     grid.updateTempo(tempo)
 })
 bottom.on('undo', () => {
-    bus.emit('history:undo')
-    if (midiData.instrument.timeline._length + midiData.percussion.timeline._length < 1) {
-        bottom.disableSaveButton(true)
-    } else {
-        bottom.disableSaveButton(false)
-    }
-    console.log("hello")
+    if (history.undo()) onSongChanged()
 })
 bottom.on('save', () => {
-    cloud.save()
     topBar.triggerShare()
+    topBar.modals.share.showLoading()
+    cloud.save()
 })
 bottom.on('stop', () => {
     sound.stop()
@@ -342,8 +337,22 @@ document.body.addEventListener('touchend', () => {
 
 import { Cloud } from 'cloud/Cloud'
 const cloud = new Cloud(songOptions, midiData)
+cloud.emitter.on('load-start', () => {
+    const { share } = topBar.modals
+    if (!share) return
+    share.close()
+    share.emit('cancel')
+})
+cloud.emitter.on('load-success', () => {
+    bottom.disableSaveButton(true)
+})
 cloud.emitter.on('save-success', (data) => {
     topBar.triggerShare(data)
+})
+cloud.emitter.on('save-error', (error) => {
+    console.error(error)
+    bottom.songChanged = true
+    topBar.modals.share.showSaveError()
 })
 
 ///////////////////////////////////////////////////////////////////////////////

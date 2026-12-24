@@ -1,6 +1,6 @@
 import { PulsesPerQuarter } from 'data/Config'
 import MidiFile from 'midi-file'
-import { getPatchNumber, getPercussionMidi } from 'data/SoundPalettes'
+import { getPatchNumber } from 'data/SoundPalettes'
 
 
 export function encodeMidi(options, percussion, instrument) {

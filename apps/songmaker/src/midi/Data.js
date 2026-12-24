@@ -1,3 +1,4 @@
+import { bus } from 'data/EventBus'
 import { MidiTrack } from './Track'
 import { encodeMidi } from 'midi/Encoder'
 import { decodeMidi } from 'midi/Decoder'
@@ -32,6 +33,7 @@ export class MidiData {
     decode(data, options) {
         this.clear()
         decodeMidi(data, options, this.percussion, this.instrument)
+        bus.emit('history:clear')
     }
 
     get timelines() {
