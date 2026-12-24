@@ -1,6 +1,6 @@
 import { beforeEach, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { importApp } from './songmaker-src.mjs'
+import { drawFrame, importApp } from './songmaker-src.mjs'
 
 const { Cloud } = await importApp('cloud/Cloud')
 const { AbstractInstrument } = await importApp('grid/AbstractInstrument')
@@ -39,13 +39,20 @@ const files = {
   2: await midiFile([[2, 55], [31, 71]]),
 }
 const answered = {}
+const failing = new Set()
+const requested = []
 
 beforeEach((t) => {
   events.length = 0
-  answered[1] = answered[2] = Promise.resolve()
+  requested.length = 0
+  failing.clear()
+  answered[1] = answered[2] = answered.save = Promise.resolve()
   t.mock.method(globalThis, 'fetch', async (url) => {
-    const [, id, midi] = url.match(/\/(\d+)(\.mid)?$/)
+    const [, id, midi] = url.match(/\/(\d+)(\.mid)?$/) ?? [, 'save']
+    requested.push(id)
     await answered[id]
+    if (failing.has(id)) return new Response('', { status: 500 })
+    if (id === 'save') return Response.json({ id: 3 })
     return midi ? new Response(files[id]) : Response.json(new SongOptions().toJSON())
   })
 })
@@ -83,4 +90,70 @@ test('a late answer for an older address does not replace the current song', asy
   await older
   assert.deepEqual(notesOnGrid(), [[0, 48], [2, 52]])
   assert.deepEqual(events, ['settings', 'note 0', 'note 2', 'opened 1'])
+})
+
+function holdAnswer(id) {
+  let release
+  answered[id] = new Promise((resolve) => {
+    release = resolve
+  })
+  return release
+}
+
+async function openSongOne() {
+  await cloud.load('1')
+  cloud.url.setId('1')
+  events.length = 0
+  requested.length = 0
+}
+
+for (const [result, address] of [['fails', '/songmaker/song/1'], ['works', '/songmaker/song/3']]) {
+  test(`Back during a save that ${result} keeps the song on the grid and its address`, async () => {
+    await openSongOne()
+    if (result === 'fails') failing.add('save')
+    const release = holdAnswer('save')
+    const saving = cloud.save()
+    window.location.pathname = '/songmaker/song/2'
+    drawFrame()
+    release()
+    await saving
+    drawFrame()
+    await new Promise(setImmediate)
+    assert.deepEqual(requested, ['save'])
+    assert.deepEqual(notesOnGrid(), [[0, 48], [2, 52]])
+    assert.equal(window.location.pathname, address)
+  })
+}
+
+test('Back after a save opens the song of the address', async () => {
+  await openSongOne()
+  await cloud.save()
+  window.location.pathname = '/songmaker/song/2'
+  drawFrame()
+  await new Promise((resolve) => cloud.emitter.once('load-success', resolve))
+  assert.deepEqual(notesOnGrid(), [[2, 55], [31, 71]])
+})
+
+test('a song that is still opening does not replace the song that is saved', async () => {
+  await openSongOne()
+  const release = holdAnswer('2')
+  const opening = cloud.load('2')
+  await cloud.save()
+  release()
+  await opening
+  assert.deepEqual(notesOnGrid(), [[0, 48], [2, 52]])
+  assert.equal(window.location.pathname, '/songmaker/song/3')
+})
+
+test('a late failure for an older address does not leave the current song', async () => {
+  const { location } = window
+  failing.add('2')
+  const release = holdAnswer('2')
+  const older = cloud.load('2')
+  await cloud.load('1')
+  release()
+  await assert.rejects(older)
+  const after = window.location
+  window.location = location
+  assert.equal(after, location)
 })

@@ -337,6 +337,12 @@ document.body.addEventListener('touchend', () => {
 
 import { Cloud } from 'cloud/Cloud'
 const cloud = new Cloud(songOptions, midiData)
+cloud.emitter.on('load-start', () => {
+    const { share } = topBar.modals
+    if (!share) return
+    share.close()
+    share.emit('cancel')
+})
 cloud.emitter.on('load-success', () => {
     bottom.disableSaveButton(true)
 })

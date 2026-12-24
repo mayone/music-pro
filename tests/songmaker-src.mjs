@@ -21,6 +21,11 @@ globalThis.window = {
     },
   },
 }
-globalThis.requestAnimationFrame = () => {}
+let nextFrame
+globalThis.requestAnimationFrame = (callback) => {
+  nextFrame = callback
+}
+
+export const drawFrame = () => nextFrame(0)
 
 export const importApp = (module) => import(module)

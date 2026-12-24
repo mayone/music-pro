@@ -35,6 +35,8 @@ export class Cloud {
         const controller = new AbortController()
         const timer = setTimeout(() => controller.abort(new Error('the save timed out')), SAVE_TIMEOUT_MS)
         let song
+        this.url.held = true
+        this.currentLoad = null
         try {
             // post the data
             const form = new FormData()
@@ -54,6 +56,7 @@ export class Cloud {
             return
         } finally {
             clearTimeout(timer)
+            this.url.release()
         }
 
         //apply the url
@@ -62,13 +65,13 @@ export class Cloud {
     }
     async load(id) {
         this.emitter.emit('load-start', id)
-        this.loadingId = id
+        const load = this.currentLoad = {}
         //get the midi file and midi data from the url
         const midiPromise = fetch(`${MIDI_FILES_URL_PATH}/${id}.mid`,).then(ret => {
             if (ret.ok) {
                 return ret.arrayBuffer()
             } else {
-                window.location = `${SITE_URL_PATH}/`
+                if (load === this.currentLoad) window.location = `${SITE_URL_PATH}/`
                 throw new Error(`could not load midi file ${id}`)
             }
         })
@@ -77,13 +80,13 @@ export class Cloud {
             if (ret.ok) {
                 return ret.json()
             } else {
-                window.location = `${SITE_URL_PATH}/`
+                if (load === this.currentLoad) window.location = `${SITE_URL_PATH}/`
                 throw new Error(`could not load data file ${id}`)
             }
         })
 
         const [midiBuffer, songData] = await Promise.all([midiPromise, dataPromise])
-        if (id !== this.loadingId) return
+        if (load !== this.currentLoad) return
 
         //set the options
         this.options.fromJSON(songData)
@@ -93,6 +96,7 @@ export class Cloud {
         this.emitter.emit('load-success', id)
     }
     clear() {
+        this.currentLoad = null
         this.url.clear()
     }
 }
