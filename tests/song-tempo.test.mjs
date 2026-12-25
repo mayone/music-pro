@@ -10,6 +10,9 @@ class Element extends EventTarget {
   style = {}
   classList = { add() {} }
   appendChild() {}
+  select() {
+    this.selected = true
+  }
   get value() {
     return this.#value
   }
@@ -70,6 +73,11 @@ test('a typed tempo, the slider and an opened song send their tempo', () => {
   type('999')
   type('0')
   assert.deepEqual(sent, [90, 240, 75, 240, 40])
+})
+
+test('the tempo field selects its text on focus, so the next digits replace it', () => {
+  control.tempoNumber.dispatchEvent(new Event('focus'))
+  assert.equal(control.tempoNumber.selected, true)
 })
 
 test('a song stored without a tempo opens at the last tempo', () => {

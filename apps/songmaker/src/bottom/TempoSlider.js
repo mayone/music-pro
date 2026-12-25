@@ -49,6 +49,7 @@ export class TempoSlider extends EventEmitter {
         }
 
         this.tempoNumber.addEventListener('change', e => this.updateSlider())
+        this.tempoNumber.addEventListener('focus', () => this.tempoNumber.select())
         this.slider.addEventListener('input', e => this.updateNumber())
 
         this.updateSlider()
