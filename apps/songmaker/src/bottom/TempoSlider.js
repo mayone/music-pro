@@ -57,24 +57,35 @@ export class TempoSlider extends EventEmitter {
 
     selectTempoOnEntry() {
         const field = this.tempoNumber
-        const showsLastTempo = () => parseInt(field.value, 10) === Number(this._lastTempo)
-        let untouched = true
+        let isInside = false
         let isEntryClick = false
+        let lastText = field.value
+        const wasReplaced = () => field.value !== lastText
+        const enter = () => {
+            isInside = true
+            lastText = field.value
+        }
 
-        field.addEventListener('mousedown', () => {
-            isEntryClick = untouched && showsLastTempo()
-            untouched = false
+        field.addEventListener('mousedown', event => {
+            isEntryClick = !isInside || wasReplaced()
+            enter()
+            if (event.button === 0 && !event.shiftKey) field.setSelectionRange(0, 0)
         })
         field.addEventListener('focus', () => {
-            if (!isEntryClick && showsLastTempo()) field.select()
+            if (!isInside) enter()
+            else if (!isEntryClick && wasReplaced()) field.select()
         })
-        field.addEventListener('mouseup', event => {
-            if (!isEntryClick) return
-            if (field.selectionStart === field.selectionEnd) field.select()
-            event.preventDefault()
+        field.addEventListener('input', () => {
+            lastText = field.value
+        })
+        field.addEventListener('change', () => {
+            lastText = null
+        })
+        field.addEventListener('mouseup', () => {
+            if (isEntryClick && field.selectionStart === field.selectionEnd) field.select()
         })
         field.addEventListener('blur', () => {
-            untouched = true
+            isInside = document.activeElement === field
             isEntryClick = false
         })
     }

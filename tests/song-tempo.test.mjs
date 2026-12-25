@@ -97,11 +97,12 @@ test('a typed tempo, the slider and an opened song send their tempo', () => {
 
 function useField() {
   const field = control.tempoNumber
-  const send = (type) => field.dispatchEvent(new Event(type, { cancelable: true }))
+  const send = (type) => field.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), { button: 0 }))
   let focused = false
   let pressedOnSelection = false
   const enter = () => {
     focused = true
+    document.activeElement = field
     send('focus')
   }
   const press = (at) => {
@@ -117,9 +118,14 @@ function useField() {
     const { value, selectionStart, selectionEnd } = field
     field.value = value.slice(0, selectionStart) + text + value.slice(selectionEnd)
     field.setSelectionRange(selectionStart + text.length, selectionStart + text.length)
+    send('input')
   }
   return {
     enter,
+    pressTab() {
+      field.select()
+      enter()
+    },
     press,
     click(at) {
       press(at)
@@ -161,7 +167,7 @@ test('a second click places the cursor', () => {
 
 test('a click after typing places the cursor', () => {
   const field = useField()
-  field.enter()
+  field.pressTab()
   field.type('90')
   field.click(1)
   assert.equal(field.type('5'), '950')
@@ -218,6 +224,29 @@ test('a press that ends outside the field does not change what a return from ano
   field.clear()
   field.switchTab({ sendsChange: true })
   assert.equal(field.type('90'), '90')
+})
+
+for (const [name, comeBack] of [
+  ['', () => {}],
+  [' and a click', (field) => field.click(2)],
+]) {
+  test(`a return from another tab${name} keeps the cursor in a tempo that did not change`, () => {
+    const field = useField()
+    field.click(3)
+    field.click(2)
+    const { selectionStart, selectionEnd } = control.tempoNumber
+    field.switchTab({ sendsChange: false })
+    comeBack(field)
+    assert.deepEqual([selectionStart, selectionEnd], [2, 2])
+    assert.equal(field.type('5'), '1250')
+  })
+}
+
+test('the first click after the Tab key places the cursor', () => {
+  const field = useField()
+  field.pressTab()
+  field.click(2)
+  assert.equal(field.type('5'), '1250')
 })
 
 for (const [name, text] of [['with a leading zero', '0090'], ['above the maximum', '999'], ['below the minimum', '0']]) {
