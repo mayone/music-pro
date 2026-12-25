@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { importApp } from './songmaker-src.mjs'
 
 const { TempoSlider } = await importApp('bottom/TempoSlider')
+const { SongOptions } = await importApp('data/SongOptions')
 
 class Element extends EventTarget {
   #value = ''
@@ -69,4 +70,11 @@ test('a typed tempo, the slider and an opened song send their tempo', () => {
   type('999')
   type('0')
   assert.deepEqual(sent, [90, 240, 75, 240, 40])
+})
+
+test('a song stored without a tempo opens at the last tempo', () => {
+  const options = new SongOptions()
+  options.fromJSON({ tempo: 90 })
+  options.fromJSON({ tempo: null })
+  assert.equal(options.tempo, 90)
 })
