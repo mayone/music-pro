@@ -110,6 +110,7 @@ function onSongChanged() {
 
 function onSettingsUpdate(options, clear = false) {
     let prevOptions = songOptions.toJSON()
+    if (!clear && JSON.stringify(options) === JSON.stringify(prevOptions)) return
     bus.emit('history:push', {
         type: 'save',
         options: prevOptions,
@@ -188,7 +189,6 @@ topBar.on('back', () => {
     window.location = '/'
 })
 topBar.on('restart', () => {
-    bottom.firstLoad = true
     bottom.disableSaveButton(true)
 })
 topBar.on('request-wav', (id) => {
@@ -230,7 +230,6 @@ bottom.on('play-from-selector', start => {
 
 
 bottom.on('restart', () => {
-    bottom.firstLoad = true
     bottom.disableSaveButton(true)
 })
 bottom.on('instrument-change', (name) => {
@@ -246,6 +245,7 @@ bottom.on('percussion-change', (name) => {
 bottom.on('tempo', tempo => {
     sound.tempo = tempo
     grid.updateTempo(tempo)
+    onSongChanged()
 })
 bottom.on('undo', () => {
     if (history.undo()) onSongChanged()

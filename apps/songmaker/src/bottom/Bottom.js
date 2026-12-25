@@ -12,8 +12,6 @@ export class Bottom extends EventEmitter {
     constructor(container = document.body, options) {
         super()
 
-        this.firstLoad = true
-
         this.modals = {
             pitch: false,
             midi: false
@@ -117,12 +115,6 @@ export class Bottom extends EventEmitter {
         this.tempoSlider = new TempoSlider(this.container)
         this.tempoSlider.on('change', (tempo) => {
             this.emit('tempo', tempo)
-            if (this.firstLoad) {
-                this.firstLoad = false
-            } else {
-                this.disableSaveButton(false)
-                this.songChanged = true
-            }
         })
 
         this.options.on('change', () => {
