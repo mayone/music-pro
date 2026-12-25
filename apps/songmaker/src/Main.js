@@ -121,6 +121,7 @@ function onSettingsUpdate(options, clear = false) {
     songOptions.fromJSON(options)
     sound.syncWithMidiTrack()
     cloud.clear()
+    onSongChanged()
 }
 
 // REGULAR KEYBOARD
@@ -243,9 +244,10 @@ bottom.on('percussion-change', (name) => {
     onSongChanged()
 })
 bottom.on('tempo', tempo => {
+    const changed = songOptions.tempo !== tempo
     sound.tempo = tempo
     grid.updateTempo(tempo)
-    onSongChanged()
+    if (changed) onSongChanged()
 })
 bottom.on('undo', () => {
     if (history.undo()) onSongChanged()
