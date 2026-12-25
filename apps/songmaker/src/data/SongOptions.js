@@ -79,7 +79,7 @@ export class SongOptions extends EventEmitter {
     }
 
     fromJSON(json) {
-        Object.assign(this, json)
+        Object.assign(this, json, { tempo: json.tempo || this.tempo })
         this.emit('change')
         this.emit('change-instrument')
     }
