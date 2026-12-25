@@ -49,10 +49,34 @@ export class TempoSlider extends EventEmitter {
         }
 
         this.tempoNumber.addEventListener('change', e => this.updateSlider())
-        this.tempoNumber.addEventListener('focus', () => this.tempoNumber.select())
+        this.selectTempoOnEntry()
         this.slider.addEventListener('input', e => this.updateNumber())
 
         this.updateSlider()
+    }
+
+    selectTempoOnEntry() {
+        const field = this.tempoNumber
+        const showsLastTempo = () => parseInt(field.value, 10) === Number(this._lastTempo)
+        let untouched = true
+        let isEntryClick = false
+
+        field.addEventListener('mousedown', () => {
+            isEntryClick = untouched && showsLastTempo()
+            untouched = false
+        })
+        field.addEventListener('focus', () => {
+            if (!isEntryClick && showsLastTempo()) field.select()
+        })
+        field.addEventListener('mouseup', event => {
+            if (!isEntryClick) return
+            if (field.selectionStart === field.selectionEnd) field.select()
+            event.preventDefault()
+        })
+        field.addEventListener('blur', () => {
+            untouched = true
+            isEntryClick = false
+        })
     }
 
     set tempo(t) {
