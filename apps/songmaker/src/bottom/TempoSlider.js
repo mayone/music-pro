@@ -35,6 +35,7 @@ export class TempoSlider extends EventEmitter {
         this.tempoNumber.min = 40
         this.tempoNumber.max = 240
         this.tempoNumber.value = 120
+        this._lastTempo = 120
         this.container.appendChild(this.tempoNumber)
         this.tempoNumber.onkeypress = function (event) {
             return (event.charCode >= 48 && event.charCode <= 57)
@@ -65,7 +66,11 @@ export class TempoSlider extends EventEmitter {
     }
 
     updateSlider() {
-        let value = parseInt(this.tempoNumber.value)
+        let value = parseInt(this.tempoNumber.value, 10)
+        if (Number.isNaN(value)) {
+            this.tempoNumber.value = this._lastTempo
+            return
+        }
         const minp = parseInt(this.slider.min)
         const maxp = parseInt(this.slider.max)
         const minv = Math.log2(parseInt(this.tempoNumber.min))
@@ -77,6 +82,7 @@ export class TempoSlider extends EventEmitter {
         } else if (value < this.tempoNumber.min) {
             this.tempoNumber.value = value = this.tempoNumber.min
         }
+        this._lastTempo = value
         this.slider.value = (Math.log2(value) - minv) / scale + minp
         this.emit('change', parseInt(this.tempoNumber.value))
         this.updateDupe()
@@ -88,7 +94,9 @@ export class TempoSlider extends EventEmitter {
         const minv = Math.log2(parseInt(this.tempoNumber.min))
         const maxv = Math.log2(parseInt(this.tempoNumber.max))
         const scale = (maxv - minv) / (maxp - minp)
-        this.tempoNumber.value = Math.round(Math.pow(2, minv + scale * (position - minp)))
+        const value = Math.round(Math.pow(2, minv + scale * (position - minp)))
+        this.tempoNumber.value = value
+        this._lastTempo = value
         this.emit('change', parseInt(this.tempoNumber.value))
         this.updateDupe()
     }
