@@ -37,33 +37,36 @@ require(['domready', 'style/main.scss', 'grid/Grid', 'interface/Bottom', 'sound/
 				player.play(notes, time);
 			});
 
+			// Notes that are played while the audio is locked all sound at the moment it
+			// unlocks, so keep only the last one
+			var waitingNote = null;
 			grid.onNote = function (note) {
-				player.tap(note);
+				if (Tone.context.state === 'running') {
+					player.tap(note);
+				} else {
+					waitingNote = note;
+				}
 			};
 
 			Transport.on('stop', function () {
 				grid.select(-1);
 			});
 
-			//send the ready message to the parent
-			var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-			var isAndroid = /Android/.test(navigator.userAgent) && !window.MSStream;
-
-			//full screen button on iOS
-			if (isIOS || isAndroid) {
-				// Tone.js fix audio context state on touch devices
-				window.addEventListener('touchstart', function () {
-					if (Tone.context.state !== 'running') {
-						Tone.context.resume();
+			// Browsers unlock audio on touchend and click, not on touchstart. The grid
+			// cancels its touches, so a tap on it never becomes a click
+			['touchend', 'click'].forEach(function (type) {
+				window.addEventListener(type, function () {
+					if (Tone.context.state === 'running') {
+						return;
 					}
-				}, false);
-			} else {
-				document.documentElement.addEventListener('click', function () {
-					if (Tone.context.state !== 'running') {
-						Tone.context.resume();
-					}
-				}, false);
-			}
+					Tone.context.resume().then(function () {
+						if (waitingNote !== null) {
+							player.tap(waitingNote);
+							waitingNote = null;
+						}
+					});
+				});
+			});
 
 			window.parent.postMessage('ready', '*');
 		});
