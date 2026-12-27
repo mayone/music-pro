@@ -15,16 +15,18 @@
  */
 
 define(['./SliderBar', 'tone'], function(SliderBar, Tone) {
+	const Transport = Tone.Transport;
 
 	var Slider = function(container) {
 		this._min = 70;
 		this._max = 200;
+		this.defaultTempo = 120;
 
 		this.sliderContainer = document.createElement('div');
 		this.sliderContainer.id = 'SliderContainer';
 		container.appendChild(this.sliderContainer);
 
-		this.slider = new SliderBar(this.sliderContainer, this._min, this._max, Tone.Transport.bpm.value);
+		this.slider = new SliderBar(this.sliderContainer, this._min, this._max, Transport.bpm.value);
 		this.slider.onchange = this._changed.bind(this);
 
 		this.rabbit = document.createElement('div');
@@ -49,7 +51,15 @@ define(['./SliderBar', 'tone'], function(SliderBar, Tone) {
 	};
 
 	Slider.prototype._useMinMax = function(val) {
-		return val > this._max ? this._max : val < this._min ? this._min : val;
+		if (val == "") {
+			return this.defaultTempo;
+		} else if (val > this._max) {
+			return this._max;
+		} else if (val < this._min) {
+			return this._min;
+		} else {
+			return val;
+		}
 	};
 
 	Slider.prototype._resetInput = function() {
@@ -59,13 +69,13 @@ define(['./SliderBar', 'tone'], function(SliderBar, Tone) {
 
 	Slider.prototype._onInputChange = function() {
 		var val = this.input.value;
-		this.slider.setValue(val);
+		this.slider.setValue(this._useMinMax(val));
 		this._changed(val);
 	};
 
 	Slider.prototype._changed = function(tempo) {
 		this.input.value = tempo;
-		Tone.Transport.bpm.value = this._useMinMax(tempo);
+		Transport.bpm.value = this._useMinMax(tempo);
 	};
 
 	return Slider;

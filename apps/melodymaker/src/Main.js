@@ -15,9 +15,11 @@
  */
 
 require(['domready', 'style/main.scss', 'grid/Grid', 'interface/Bottom', 'sound/Sequencer',
-	'tone', 'sound/Player', 'startaudiocontext'],
-	function (domReady, mainStyle, Grid, Bottom, Sequencer, Tone, Player, StartAudioContext) {
+	'tone', 'sound/Player'],
+	function (domReady, mainStyle, Grid, Bottom, Sequencer, Tone, Player) {
 		domReady(function () {
+
+			const Transport = Tone.Transport;
 
 			window.parent.postMessage("loaded", "*");
 
@@ -39,7 +41,7 @@ require(['domready', 'style/main.scss', 'grid/Grid', 'interface/Bottom', 'sound/
 				player.tap(note);
 			};
 
-			Tone.Transport.on('stop', function () {
+			Transport.on('stop', function () {
 				grid.select(-1);
 			});
 
@@ -49,16 +51,20 @@ require(['domready', 'style/main.scss', 'grid/Grid', 'interface/Bottom', 'sound/
 
 			//full screen button on iOS
 			if (isIOS || isAndroid) {
-				//make a full screen element and put it in front
-				var iOSTapper = document.createElement("div");
-				iOSTapper.id = "iOSTap";
-				document.body.appendChild(iOSTapper);
-				new StartAudioContext(Tone.Transport.context, iOSTapper).then(function () {
-					iOSTapper.remove();
-					window.parent.postMessage('ready', '*');
-				});
+				// Tone.js fix audio context state on touch devices
+				window.addEventListener('touchstart', function () {
+					if (Tone.context.state !== 'running') {
+						Tone.context.resume();
+					}
+				}, false);
 			} else {
-				window.parent.postMessage('ready', '*');
+				document.documentElement.addEventListener('click', function () {
+					if (Tone.context.state !== 'running') {
+						Tone.context.resume();
+					}
+				}, false);
 			}
+
+			window.parent.postMessage('ready', '*');
 		});
 	});

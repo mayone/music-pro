@@ -16,12 +16,13 @@
 
 define(['tone', 'data/Config'],
 	function(Tone, Config) {
+	const Transport = Tone.Transport;
 
 	var Player = function() {
 
 		// Tone.Transport._clock.lookAhead = 0.05;
 
-		this.melodyPlayer = new Tone.PolySynth(3, Tone.Synth).set({
+		this.melodyPlayer = new Tone.PolySynth(Tone.Synth).set({
 			'volume' : -4,
 			'oscillator' : {
 				'type' : 'triangle17',
@@ -33,12 +34,12 @@ define(['tone', 'data/Config'],
 				'sustain' : 0.2,
 				'release' : 1.7,
 			}
-		}).toMaster();
+		}).toDestination();
 
 		this.melodyPlayer.stealVoices = false;
 
 
-		this.harmonyPlayer = new Tone.PolySynth(2, Tone.Synth).set({
+		this.harmonyPlayer = new Tone.PolySynth(Tone.Synth).set({
 			'volume' : -8,
 			'oscillator' : {
 				'type' : 'triangle11'
@@ -49,7 +50,7 @@ define(['tone', 'data/Config'],
 				'sustain' : 0.2,
 				'release' : 1.7,
 			}
-		}).toMaster();
+		}).toDestination();
 	};
 
 	Player.prototype.play = function(notes, time) {
@@ -75,7 +76,7 @@ define(['tone', 'data/Config'],
 	};
 
 	Player.prototype.tap = function(note) {
-		if (Tone.Transport.state === Tone.State.Stopped) {
+		if (Transport.state === 'stopped') {
 			var noteIndex = Config.pitches.length - note - 1;
 			var pitch = Config.pitches[noteIndex];
 			this.melodyPlayer.triggerAttackRelease(pitch, '8t', '+0.01', this._randomVelocity());

@@ -15,6 +15,7 @@
  */
 
 define(["tone"], function (Tone) {
+	const Transport = Tone.Transport;
 
 	var OrientationListener = function(callback){
 
@@ -29,7 +30,7 @@ define(["tone"], function (Tone) {
 	OrientationListener.prototype._changed = function(){
 		//check if it's landscape
 		if (Math.abs(window.orientation) === 90){
-			if (Tone.Transport.state === Tone.State.Started){
+			if (Transport.state === 'started'){
 				this._callback();
 			}
 		}
@@ -38,7 +39,7 @@ define(["tone"], function (Tone) {
 	OrientationListener.prototype._screenChange = function(){		
 		//check if it's landscape
 		if (Math.abs(window.screen.orientation.angle) === 90){
-			if (Tone.Transport.state === Tone.State.Started){
+			if (Transport.state === 'started'){
 				this._callback();
 			}
 		}
