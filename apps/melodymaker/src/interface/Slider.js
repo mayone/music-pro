@@ -15,7 +15,7 @@
  */
 
 define(['./SliderBar', 'tone'], function(SliderBar, Tone) {
-	const Transport = Tone.Transport;
+	const Transport = Tone.getTransport();
 
 	var Slider = function(container) {
 		this._min = 70;

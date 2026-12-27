@@ -19,8 +19,8 @@
     "webpack-dev-server": "^6.2.1"
   },
   "dependencies": {
+    "@tweenjs/tween.js": "^25.0.0",
     "domready": "^1.0.8",
-    "tone": "14.7.58",
-    "tween.js": "^16.3.4"
+    "tone": "^15.1.22"
   }
 }

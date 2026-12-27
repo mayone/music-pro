@@ -15,7 +15,7 @@
  */
 
 define(["tone"], function (Tone) {
-	const Transport = Tone.Transport;
+	const Transport = Tone.getTransport();
 
 	var OrientationListener = function(callback){
 

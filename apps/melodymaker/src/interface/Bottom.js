@@ -16,7 +16,7 @@
 
 define(['style/bottom.scss', 'interface/Slider', 'tone', 'interface/Orientation'],
 function(bottomStyle, Slider, Tone, Orientation) {
-	const Transport = Tone.Transport;
+	const Transport = Tone.getTransport();
 
 	var Bottom = function(container) {
 

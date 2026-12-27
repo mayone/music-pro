@@ -10,6 +10,7 @@ The Music Pro contributors changed the files listed below. Most of the changes u
 - `index.html`
 - `package.json`
 - `src/Main.js` (moved from `app/Main.js`)
+- `src/grid/AI.js` (moved from `app/grid/AI.js`)
 - `src/grid/Grid.js` (moved from `app/grid/Grid.js`)
 - `src/interface/Bottom.js` (moved from `app/interface/Bottom.js`)
 - `src/interface/Orientation.js` (moved from `app/interface/Orientation.js`)

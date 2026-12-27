@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-define(['data/Colors', 'data/Config', 'tween.js'], function(Colors, Config, TWEEN) {
+define(['data/Colors', 'data/Config', '@tweenjs/tween.js'], function(Colors, Config, TWEEN) {
 
 	var tileMargin = Config.tileMargin;
 
@@ -55,6 +55,10 @@ define(['data/Colors', 'data/Config', 'tween.js'], function(Colors, Config, TWEE
 			var remainerX = this._currentX % 1;
 			remainerX -= 1;
 			this._drawRect(context, remainerX, y, width, height, activeColumn);
+		}
+
+		if (this._tween) {
+			this._tween.update();
 		}
 	};
 
@@ -104,9 +108,9 @@ define(['data/Colors', 'data/Config', 'tween.js'], function(Colors, Config, TWEE
 				x: toX,
 				y: toY,
 			}, 200)
-			.onUpdate(function() {
-				self._currentX = this.x;
-				self._currentY = this.y;
+			.onUpdate(function(position) {
+				self._currentX = position.x;
+				self._currentY = position.y;
 				self.GRID._needsUpdate = true;
 			})
 			.start()
