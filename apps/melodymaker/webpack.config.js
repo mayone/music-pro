@@ -64,6 +64,14 @@ module.exports = {
 			{
 				test: /\.png$/,
 				type: "asset/inline",
+			},
+			{
+				// The icon font that style/icons.scss loads
+				test: /\.(eot|ttf|woff)$/,
+				type: "asset/resource",
+				generator: {
+					filename: "fonts/[name][ext]",
+				},
 			}
 		]
 	}
