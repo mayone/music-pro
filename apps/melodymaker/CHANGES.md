@@ -17,5 +17,7 @@ The Music Pro contributors changed the files listed below. To see what changed i
 - `src/sound/Player.js` (moved from `app/sound/Player.js`)
 - `src/sound/Sequencer.js` (moved from `app/sound/Sequencer.js`)
 - `style/bottom.scss`
+- `style/grid.scss`
+- `style/main.scss`
 - `style/slider.scss`
 - `webpack.config.js`

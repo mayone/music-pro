@@ -15,7 +15,7 @@
  */
 
 require(['domready', 'style/main.scss', 'grid/Grid', 'interface/Bottom', 'sound/Sequencer',
-	'Tone', 'sound/Player', 'StartAudioContext'],
+	'tone', 'sound/Player', 'startaudiocontext'],
 	function (domReady, mainStyle, Grid, Bottom, Sequencer, Tone, Player, StartAudioContext) {
 		domReady(function () {
 

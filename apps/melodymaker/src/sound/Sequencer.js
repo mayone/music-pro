@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-define(['Tone', 'data/Config'], function(Tone, Config) {
+define(['tone', 'data/Config'], function(Tone, Config) {
 
 	var Sequencer = function(callback) {
 

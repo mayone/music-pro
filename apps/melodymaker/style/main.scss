@@ -1,4 +1,4 @@
-@import "common.scss";
+@use "common.scss" as *;
 @import url('https://fonts.googleapis.com/css?family=Poppins');
 
 html, body {
