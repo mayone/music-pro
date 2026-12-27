@@ -133,15 +133,20 @@ define(['style/grid.scss', 'data/Config', 'data/Colors', 'grid/Tile', 'grid/AI',
 	Grid.prototype._clicked = function(e) {
         this.mouseDrag = true;
 
-		e.preventDefault();
+		if (e.cancelable) {
+			e.preventDefault();
+		}
+
 		//get the touch coord
 		if (e.type === 'touchstart' || e.type === 'touchmove') {
 			for (var i = 0; i < e.changedTouches.length; i++) {
 				var touch = e.changedTouches[i];
 				var touchTilePos = this._tileAtPosition(touch.clientX, touch.clientY);
-				this._addTile(touchTilePos.x, touchTilePos.y);
-
-                this.lastDragTile = touchTilePos;
+				// Ignore tile if click happens to be outside of grid
+				if (touchTilePos.y < Config.gridHeight) {
+					this._addTile(touchTilePos.x, touchTilePos.y);
+					this.lastDragTile = touchTilePos;
+				}
 			}
 		} else {
 			var tilePos = this._tileAtPosition(e.clientX, e.clientY);

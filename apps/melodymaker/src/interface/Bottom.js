@@ -16,7 +16,7 @@
 
 define(['style/bottom.scss', 'interface/Slider', 'tone', 'interface/Orientation'],
 function(bottomStyle, Slider, Tone, Orientation) {
-
+	const Transport = Tone.Transport;
 
 	var Bottom = function(container) {
 
@@ -55,25 +55,25 @@ function(bottomStyle, Slider, Tone, Orientation) {
 	Bottom.prototype._playClicked = function(e) {
 		e.preventDefault();
 
-		if (Tone.Transport.state === Tone.State.Started) {
+		if (Transport.state === 'started') {
 			this._playButton.classList.remove('Playing');
 			this._playButton.classList.add('icon-svg_play');
 			this._playButton.classList.remove('icon-svg_pause');
-			Tone.Transport.stop();
+			Transport.stop();
 		} else {
 			this._playButton.classList.add('Playing');
 			this._playButton.classList.remove('icon-svg_play');
 			this._playButton.classList.add('icon-svg_pause');
-			Tone.Transport.start('+0.1');
+			Transport.start('+0.1');
 		}
 	};
 
 	Bottom.prototype._rotated = function() {
-		if (Tone.Transport.state === Tone.State.Started) {
+		if (Transport.state === 'started') {
 			this._playButton.classList.remove('Playing');
 			this._playButton.classList.add('icon-svg_play');
 			this._playButton.classList.remove('icon-svg_pause');
-			Tone.Transport.stop();
+			Transport.stop();
 		}
 	};
 
