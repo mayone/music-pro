@@ -15,7 +15,12 @@ const SAMPLE_APPS = [
   { name: 'parts', copy: [{ from: 'index.html' }, { from: 'dist' }, { from: 'audio' }, { from: 'LICENSE' }] },
 ]
 
-const BUILD_ONLY_FOLDERS = ['app', 'src', 'style', 'fonts', 'images', 'third_party', 'patches', 'node_modules']
+const NOT_NEEDED_ONLINE = [
+  'app', 'src', 'style', 'fonts', 'images', 'third_party', 'patches', 'node_modules',
+  'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'webpack.config.js', 'README.md', 'CHANGES.md',
+]
+
+const PAGE_COMES_FROM_BUILD = ['songmaker']
 
 async function exists(path) {
   return access(path).then(() => true, () => false)
@@ -100,20 +105,29 @@ function publishedPath(copy, source) {
   return entry && (entry.to ?? entry.from)
 }
 
-test('every app publishes its build and its page', () => {
+test('every app publishes its page and its build', () => {
   for (const { name, copy } of APPS) {
-    const build = publishedPath(copy, 'dist')
-    assert.ok(build === '.' || (build === 'dist' && publishedPath(copy, 'index.html') === 'index.html'), name)
+    const published = ['index.html', 'dist'].map((path) => publishedPath(copy, path))
+    assert.deepEqual(published, PAGE_COMES_FROM_BUILD.includes(name) ? [undefined, '.'] : ['index.html', 'dist'], name)
   }
 })
 
-test('every folder of an app is published or only used by the build', async () => {
+test('every file and folder of an app is published or listed as not needed online', async () => {
   for (const { name, copy } of APPS) {
-    if (publishedPath(copy, 'dist') === '.') continue
-    const entries = await readdir(join(repoRoot, 'apps', name), { withFileTypes: true })
-    const folders = entries.filter((entry) => entry.isDirectory() && !entry.name.startsWith('.')).map((entry) => entry.name)
-    const unpublished = folders.filter((folder) => publishedPath(copy, folder) !== folder && !BUILD_ONLY_FOLDERS.includes(folder))
-    assert.deepEqual(unpublished, [], name)
+    if (PAGE_COMES_FROM_BUILD.includes(name)) continue
+    const entries = (await readdir(join(repoRoot, 'apps', name))).filter((entry) => !entry.startsWith('.'))
+    const forgotten = entries.filter((entry) => publishedPath(copy, entry) !== entry && !NOT_NEEDED_ONLINE.includes(entry))
+    assert.deepEqual(forgotten, [], name)
+  }
+})
+
+test('no app publishes its node_modules', () => {
+  for (const { name, copy } of APPS) assert.equal(publishedPath(copy, 'node_modules'), undefined, name)
+})
+
+test('every app has a LICENSE, except Song Maker', async () => {
+  for (const { name } of APPS) {
+    assert.equal(await exists(join(repoRoot, 'apps', name, 'LICENSE')), name !== 'songmaker', name)
   }
 })
 
@@ -185,6 +199,14 @@ test('main checks pnpm, builds every app, then assembles out/', async (t) => {
     'pnpm install /apps/parts', 'pnpm build /apps/parts',
   ])
   assert.equal(await readFile(join(root, 'out/parts/index.html'), 'utf8'), 'parts')
+})
+
+test('main builds every app in APPS when it gets no list', async (t) => {
+  const { root } = await fixture(t)
+  const built = new Set()
+  const run = (command, args, { cwd }) => built.add(cwd)
+  await assert.rejects(main({ root, versionIn: () => '12.29.0', run, log: () => {} }), /missing/)
+  assert.deepEqual([...built], APPS.map(({ name }) => join(root, 'apps', name)))
 })
 
 test('main builds nothing when the wrong pnpm runs', async (t) => {
