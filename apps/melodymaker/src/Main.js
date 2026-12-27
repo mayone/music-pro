@@ -19,7 +19,7 @@ require(['domready', 'style/main.scss', 'grid/Grid', 'interface/Bottom', 'sound/
 	function (domReady, mainStyle, Grid, Bottom, Sequencer, Tone, Player) {
 		domReady(function () {
 
-			const Transport = Tone.Transport;
+			const Transport = Tone.getTransport();
 
 			window.parent.postMessage("loaded", "*");
 
@@ -41,7 +41,7 @@ require(['domready', 'style/main.scss', 'grid/Grid', 'interface/Bottom', 'sound/
 			// unlocks, so keep only the last one
 			var waitingNote = null;
 			grid.onNote = function (note) {
-				if (Tone.context.state === 'running') {
+				if (Tone.getContext().state === 'running') {
 					player.tap(note);
 				} else {
 					waitingNote = note;
@@ -56,10 +56,10 @@ require(['domready', 'style/main.scss', 'grid/Grid', 'interface/Bottom', 'sound/
 			// cancels its touches, so a tap on it never becomes a click
 			['touchend', 'click'].forEach(function (type) {
 				window.addEventListener(type, function () {
-					if (Tone.context.state === 'running') {
+					if (Tone.getContext().state === 'running') {
 						return;
 					}
-					Tone.context.resume().then(function () {
+					Tone.getContext().resume().then(function () {
 						if (waitingNote !== null) {
 							player.tap(waitingNote);
 							waitingNote = null;

@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 
-define(['style/grid.scss', 'data/Config', 'data/Colors', 'grid/Tile', 'grid/AI', "tween.js"],
-	function(gridStyle, Config, Colors, Tile, AI, TWEEN) {
+define(['style/grid.scss', 'data/Config', 'data/Colors', 'grid/Tile', 'grid/AI'],
+	function(gridStyle, Config, Colors, Tile, AI) {
 	var Grid = function(container) {
 
 		this.element = document.createElement('DIV');
@@ -251,7 +251,6 @@ define(['style/grid.scss', 'data/Config', 'data/Colors', 'grid/Tile', 'grid/AI',
 			}
 			this._drawAI();
 			this._drawTiles();
-			TWEEN.update();
 		}
 	};
 

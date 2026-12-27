@@ -16,7 +16,7 @@
 
 define(['tone', 'data/Config'],
 	function(Tone, Config) {
-	const Transport = Tone.Transport;
+	const Transport = Tone.getTransport();
 
 	var Player = function() {
 
