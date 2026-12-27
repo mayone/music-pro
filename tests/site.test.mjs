@@ -1,11 +1,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { APPS } from '../scripts/apps.mjs'
 
 const html = await readFile(new URL('../site/index.html', import.meta.url), 'utf8')
 
-test('links to the three apps', () => {
-  for (const href of ['/songmaker/', '/arpeggios/', '/pianoroll/']) assert.ok(html.includes(`href="${href}"`), href)
+test('has one card for every app in APPS and no other card', () => {
+  const links = [...html.matchAll(/<a class="app" href="([^"]*)">/g)].map((match) => match[1])
+  assert.deepEqual(links.sort(), APPS.map(({ name }) => `/${name}/`).sort())
 })
 
 test('says it is not an official Google product and links the original', () => {
