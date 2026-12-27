@@ -10,7 +10,9 @@ function responseHeaders(route) {
   return Object.fromEntries(sets.map((transform) => [transform.target.key.toLowerCase(), transform.args]))
 }
 
-const siteFiles = new Set(['/index.html', ...APPS.map(({ name }) => `/${name}/index.html`)])
+const appNames = APPS.map(({ name }) => name)
+
+const siteFiles = new Set(['/index.html', ...appNames.map((name) => `/${name}/index.html`)])
 
 function fileFor(pathname) {
   return [pathname, `${pathname.replace(/\/$/, '')}/index.html`].find((candidate) => siteFiles.has(candidate))
@@ -115,8 +117,13 @@ test('labels forwarded song data as JSON instead of the HTML type Google sends',
   assert.equal(resolve('POST', '/Song-Maker/data/6050462171791360').responseHeaders['content-type'], 'application/json')
 })
 
+test('redirects the folder of every app in APPS and nothing else', () => {
+  const locations = routes.filter((route) => route.status).map((route) => route.headers.Location)
+  assert.deepEqual(locations.sort(), appNames.map((name) => `/${name}/`).sort())
+})
+
 test('redirects an app folder without the trailing slash and keeps the query', () => {
-  for (const app of ['songmaker', 'arpeggios', 'pianoroll']) {
+  for (const app of appNames) {
     for (const [path, location] of [[`/${app}`, `/${app}/`], [`/${app}?x=1`, `/${app}/?x=1`]]) {
       const result = resolve('GET', path)
       assert.equal(result.status, 308, path)
@@ -126,13 +133,15 @@ test('redirects an app folder without the trailing slash and keeps the query', (
 })
 
 test('redirects an app folder in another case to the lowercase folder', () => {
-  for (const [path, location] of [['/SongMaker', '/songmaker/'], ['/ARPEGGIOS', '/arpeggios/'], ['/PianoRoll', '/pianoroll/']]) {
-    assert.equal(resolve('GET', path).location, location, path)
+  for (const app of appNames) {
+    for (const path of [`/${app.toUpperCase()}`, `/${app[0].toUpperCase()}${app.slice(1)}`]) {
+      assert.equal(resolve('GET', path).location, `/${app}/`, path)
+    }
   }
 })
 
 test('serves the page of an app folder with its trailing slash, with or without a query', () => {
-  for (const app of ['songmaker', 'arpeggios', 'pianoroll']) {
+  for (const app of appNames) {
     for (const path of [`/${app}/`, `/${app}/index.html`, `/${app}/?x=1`]) {
       assert.deepEqual(resolve('GET', path), { file: `/${app}/index.html` }, path)
     }

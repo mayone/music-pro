@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { access, chmod, cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { access, chmod, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -9,6 +9,18 @@ import { APPS } from '../scripts/apps.mjs'
 import { assemble, buildApps, checkPnpm, main, pnpmVersionFrom, runOrThrow } from '../scripts/site-build.mjs'
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url))
+
+const SAMPLE_APPS = [
+  { name: 'whole', copy: [{ from: 'dist', to: '.' }] },
+  { name: 'parts', copy: [{ from: 'index.html' }, { from: 'dist' }, { from: 'audio' }, { from: 'LICENSE' }] },
+]
+
+const NOT_NEEDED_ONLINE = [
+  'app', 'src', 'style', 'fonts', 'images', 'third_party', 'patches', 'node_modules',
+  'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'webpack.config.js', 'README.md', 'CHANGES.md',
+]
+
+const PAGE_COMES_FROM_BUILD = ['songmaker']
 
 async function exists(path) {
   return access(path).then(() => true, () => false)
@@ -24,24 +36,20 @@ async function fixture(t) {
   const root = await tempDir(t)
   const files = {
     'package.json': JSON.stringify({ packageManager: 'pnpm@12.29.0' }),
-    'apps/songmaker/dist/index.html': 'song maker',
-    'apps/songmaker/dist/build/main.js': '',
-    'apps/arpeggios/index.html': 'arpeggios',
-    'apps/arpeggios/dist/build/Main.js': '',
-    'apps/arpeggios/audio/a.mp3': '',
-    'apps/arpeggios/LICENSE': '',
-    'apps/arpeggios/node_modules/x.js': '',
-    'apps/pianoroll/index.html': 'piano roll',
-    'apps/pianoroll/dist/build/PianoRoll.js': '',
-    'apps/pianoroll/midi/a.json': '',
-    'apps/pianoroll/LICENSE': '',
+    'apps/whole/dist/index.html': 'whole',
+    'apps/whole/dist/build/main.js': '',
+    'apps/parts/index.html': 'parts',
+    'apps/parts/dist/build/Main.js': '',
+    'apps/parts/audio/a.mp3': '',
+    'apps/parts/LICENSE': '',
+    'apps/parts/node_modules/x.js': '',
     'site/index.html': 'landing',
   }
   for (const [path, body] of Object.entries(files)) {
     await mkdir(dirname(join(root, path)), { recursive: true })
     await writeFile(join(root, path), body)
   }
-  return { root, dirs: { appsDir: join(root, 'apps'), siteDir: join(root, 'site'), outDir: join(root, 'out'), apps: APPS } }
+  return { root, dirs: { appsDir: join(root, 'apps'), siteDir: join(root, 'site'), outDir: join(root, 'out'), apps: SAMPLE_APPS } }
 }
 
 test('pnpmVersionFrom reads the pnpm version', () => {
@@ -80,20 +88,52 @@ test('runOrThrow reports the signal that killed the command', () => {
 
 test('checkPnpm asks for the pnpm version in each app folder', () => {
   const asked = []
-  checkPnpm({ appsDir: '/repo/apps', apps: APPS, expected: '12.29.0', versionIn: (cwd) => (asked.push(cwd), '12.29.0'), log: () => {} })
-  assert.deepEqual(asked, ['/repo/apps/songmaker', '/repo/apps/arpeggios', '/repo/apps/pianoroll'])
+  checkPnpm({ appsDir: '/repo/apps', apps: SAMPLE_APPS, expected: '12.29.0', versionIn: (cwd) => (asked.push(cwd), '12.29.0'), log: () => {} })
+  assert.deepEqual(asked, ['/repo/apps/whole', '/repo/apps/parts'])
 })
 
 test('checkPnpm fails when another pnpm runs in an app folder', () => {
-  const versionIn = (cwd) => (cwd.endsWith('pianoroll') ? '11.0.0' : '12.29.0')
+  const versionIn = (cwd) => (cwd.endsWith('parts') ? '11.0.0' : '12.29.0')
   assert.throws(
-    () => checkPnpm({ appsDir: '/repo/apps', apps: APPS, expected: '12.29.0', versionIn, log: () => {} }),
-    /pnpm 11\.0\.0 runs in apps\/pianoroll, but package\.json asks for pnpm 12\.29\.0/,
+    () => checkPnpm({ appsDir: '/repo/apps', apps: SAMPLE_APPS, expected: '12.29.0', versionIn, log: () => {} }),
+    /pnpm 11\.0\.0 runs in apps\/parts, but package\.json asks for pnpm 12\.29\.0/,
   )
 })
 
-test('APPS lists the three apps that go online', () => {
-  assert.deepEqual(APPS.map((app) => app.name), ['songmaker', 'arpeggios', 'pianoroll'])
+function publishedPath(copy, source) {
+  const entry = copy.find(({ from }) => from === source)
+  return entry && (entry.to ?? entry.from)
+}
+
+test('every app publishes its page and its build', () => {
+  for (const { name, copy } of APPS) {
+    const published = ['index.html', 'dist'].map((path) => publishedPath(copy, path))
+    assert.deepEqual(published, PAGE_COMES_FROM_BUILD.includes(name) ? [undefined, '.'] : ['index.html', 'dist'], name)
+  }
+})
+
+test('every file and folder of an app is published or listed as not needed online', async () => {
+  for (const { name, copy } of APPS) {
+    if (PAGE_COMES_FROM_BUILD.includes(name)) continue
+    const entries = (await readdir(join(repoRoot, 'apps', name))).filter((entry) => !entry.startsWith('.'))
+    const forgotten = entries.filter((entry) => publishedPath(copy, entry) !== entry && !NOT_NEEDED_ONLINE.includes(entry))
+    assert.deepEqual(forgotten, [], name)
+  }
+})
+
+test('every path an app copies is needed online, and exists unless the build makes it', async () => {
+  for (const { name, copy } of APPS) {
+    for (const { from } of copy) {
+      assert.ok(!NOT_NEEDED_ONLINE.includes(from), `${name}/${from}`)
+      if (from !== 'dist') assert.ok(await exists(join(repoRoot, 'apps', name, from)), `${name}/${from}`)
+    }
+  }
+})
+
+test('every app has a LICENSE, except Song Maker', async () => {
+  for (const { name } of APPS) {
+    assert.equal(await exists(join(repoRoot, 'apps', name, 'LICENSE')), name !== 'songmaker', name)
+  }
 })
 
 test('every app that has a LICENSE ships it at /<app>/LICENSE', async () => {
@@ -113,17 +153,12 @@ test('assemble puts the site and what each app page loads into out/', async (t) 
   const { root, dirs } = await fixture(t)
   await assemble(dirs)
   assert.equal(await readFile(join(root, 'out/index.html'), 'utf8'), 'landing')
-  assert.equal(await readFile(join(root, 'out/songmaker/index.html'), 'utf8'), 'song maker')
-  assert.equal(await readFile(join(root, 'out/arpeggios/index.html'), 'utf8'), 'arpeggios')
-  assert.equal(await readFile(join(root, 'out/pianoroll/index.html'), 'utf8'), 'piano roll')
-  for (const path of [
-    'out/songmaker/build/main.js',
-    'out/arpeggios/dist/build/Main.js', 'out/arpeggios/audio/a.mp3', 'out/arpeggios/LICENSE',
-    'out/pianoroll/dist/build/PianoRoll.js', 'out/pianoroll/midi/a.json', 'out/pianoroll/LICENSE',
-  ]) {
+  assert.equal(await readFile(join(root, 'out/whole/index.html'), 'utf8'), 'whole')
+  assert.equal(await readFile(join(root, 'out/parts/index.html'), 'utf8'), 'parts')
+  for (const path of ['out/whole/build/main.js', 'out/parts/dist/build/Main.js', 'out/parts/audio/a.mp3', 'out/parts/LICENSE']) {
     assert.ok(await exists(join(root, path)), path)
   }
-  for (const path of ['out/arpeggios/node_modules', 'out/songmaker/dist']) {
+  for (const path of ['out/parts/node_modules', 'out/whole/dist']) {
     assert.ok(!(await exists(join(root, path))), path)
   }
 })
@@ -138,18 +173,18 @@ test('assemble removes files from an earlier build', async (t) => {
 
 test('assemble fails when a listed path is missing', async (t) => {
   const { root, dirs } = await fixture(t)
-  await rm(join(root, 'apps/arpeggios/audio'), { recursive: true })
-  await assert.rejects(assemble(dirs), /arpeggios\/audio/)
+  await rm(join(root, 'apps/parts/audio'), { recursive: true })
+  await assert.rejects(assemble(dirs), /parts\/audio/)
 })
 
 test('buildApps installs from the lockfile, then builds, in each app folder', () => {
   const calls = []
-  buildApps({ appsDir: '/repo/apps', apps: APPS.slice(0, 2), run: (command, args, { cwd }) => calls.push([command, args, cwd]) })
+  buildApps({ appsDir: '/repo/apps', apps: SAMPLE_APPS, run: (command, args, { cwd }) => calls.push([command, args, cwd]) })
   assert.deepEqual(calls, [
-    ['pnpm', ['install', '--frozen-lockfile'], '/repo/apps/songmaker'],
-    ['pnpm', ['build'], '/repo/apps/songmaker'],
-    ['pnpm', ['install', '--frozen-lockfile'], '/repo/apps/arpeggios'],
-    ['pnpm', ['build'], '/repo/apps/arpeggios'],
+    ['pnpm', ['install', '--frozen-lockfile'], '/repo/apps/whole'],
+    ['pnpm', ['build'], '/repo/apps/whole'],
+    ['pnpm', ['install', '--frozen-lockfile'], '/repo/apps/parts'],
+    ['pnpm', ['build'], '/repo/apps/parts'],
   ])
 })
 
@@ -158,35 +193,45 @@ test('main checks pnpm, builds every app, then assembles out/', async (t) => {
   const steps = []
   await main({
     root,
+    apps: SAMPLE_APPS,
     versionIn: (cwd) => (steps.push(`version ${cwd.slice(root.length)}`), '12.29.0'),
     run: (command, args, { cwd }) => steps.push(`${command} ${args[0]} ${cwd.slice(root.length)}`),
     log: () => {},
   })
   assert.deepEqual(steps, [
-    'version /apps/songmaker', 'version /apps/arpeggios', 'version /apps/pianoroll',
-    'pnpm install /apps/songmaker', 'pnpm build /apps/songmaker',
-    'pnpm install /apps/arpeggios', 'pnpm build /apps/arpeggios',
-    'pnpm install /apps/pianoroll', 'pnpm build /apps/pianoroll',
+    'version /apps/whole', 'version /apps/parts',
+    'pnpm install /apps/whole', 'pnpm build /apps/whole',
+    'pnpm install /apps/parts', 'pnpm build /apps/parts',
   ])
-  assert.equal(await readFile(join(root, 'out/pianoroll/index.html'), 'utf8'), 'piano roll')
+  assert.equal(await readFile(join(root, 'out/parts/index.html'), 'utf8'), 'parts')
+})
+
+test('main builds every app in APPS when it gets no list', async (t) => {
+  const { root } = await fixture(t)
+  const built = new Set()
+  const run = (command, args, { cwd }) => built.add(cwd)
+  await assert.rejects(main({ root, versionIn: () => '12.29.0', run, log: () => {} }), /missing/)
+  assert.deepEqual([...built], APPS.map(({ name }) => join(root, 'apps', name)))
 })
 
 test('main builds nothing when the wrong pnpm runs', async (t) => {
   const { root } = await fixture(t)
   const runs = []
-  await assert.rejects(main({ root, versionIn: () => '11.0.0', run: (...call) => runs.push(call), log: () => {} }), /asks for pnpm 12\.29\.0/)
+  await assert.rejects(main({ root, apps: SAMPLE_APPS, versionIn: () => '11.0.0', run: (...call) => runs.push(call), log: () => {} }), /asks for pnpm 12\.29\.0/)
   assert.deepEqual(runs, [])
   assert.ok(!(await exists(join(root, 'out'))))
 })
 
 test('node scripts/build.mjs runs the build and stops at a wrong pnpm', async (t) => {
   const { root } = await fixture(t)
+  const [firstApp] = APPS
+  await mkdir(join(root, 'apps', firstApp.name), { recursive: true })
   for (const path of ['scripts', 'package.json']) await cp(join(repoRoot, path), join(root, path), { recursive: true })
   const bin = await tempDir(t)
   await writeFile(join(bin, 'pnpm'), '#!/bin/sh\necho 0.0.0\n')
   await chmod(join(bin, 'pnpm'), 0o755)
   const result = spawnSync(process.execPath, [join(root, 'scripts/build.mjs')], { env: { PATH: bin }, encoding: 'utf8' })
   assert.equal(result.status, 1)
-  assert.match(result.stderr, /pnpm 0\.0\.0 runs in apps\/songmaker, but package\.json asks for pnpm \d+\.\d+\.\d+/)
+  assert.match(result.stderr, new RegExp(`pnpm 0\\.0\\.0 runs in apps/${firstApp.name}, but package\\.json asks for pnpm \\d+\\.\\d+\\.\\d+`))
   assert.ok(!(await exists(join(root, 'out'))))
 })
