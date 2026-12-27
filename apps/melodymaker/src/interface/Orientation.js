@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-define(["Tone"], function (Tone) {
+define(["tone"], function (Tone) {
 
 	var OrientationListener = function(callback){
 

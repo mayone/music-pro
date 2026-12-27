@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-define(['./SliderBar', 'Tone'], function(SliderBar, Tone) {
+define(['./SliderBar', 'tone'], function(SliderBar, Tone) {
 
 	var Slider = function(container) {
 		this._min = 70;

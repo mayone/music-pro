@@ -1,35 +1,18 @@
-# Melody
+# Melody Maker
 
-## Prerequisites
-
-- Melody requires node, npm and webpack to build.
-
-#### Install webpack
-
-```sh
-npm install -g webpack
-npm install -g webpack-cli
-```
-
----
+Melody Maker requires Node.js 22.15 or later and pnpm to build (tested with Node.js 26 and pnpm 12).
 
 ## Build
 
-1. `npm install` to install all the dependencies
-2. `webpack` to build
-
----
+1. `pnpm install` to install all the dependencies
+2. `pnpm build` to build the production code
 
 ## Run
 
-1. `npm start` or `yarn start` to run dev server locally
+1. `pnpm start` to run dev server locally
 2. Go to http://localhost:9000/
 
----
-
-## Exception Handling
-
-- [Installation notes for macOS Catalina (v10.15)](https://github.com/nodejs/node-gyp/blob/master/macOS_Catalina.md)
+To host the production build, serve `index.html` and `dist/` from a web server.
 
 ## License
 

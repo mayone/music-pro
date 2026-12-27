@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-define(['style/bottom.scss', 'interface/Slider', 'Tone', 'interface/Orientation'],
+define(['style/bottom.scss', 'interface/Slider', 'tone', 'interface/Orientation'],
 function(bottomStyle, Slider, Tone, Orientation) {
 
 
