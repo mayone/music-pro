@@ -121,8 +121,13 @@ test('every file and folder of an app is published or listed as not needed onlin
   }
 })
 
-test('no app publishes its node_modules', () => {
-  for (const { name, copy } of APPS) assert.equal(publishedPath(copy, 'node_modules'), undefined, name)
+test('every path an app copies is needed online, and exists unless the build makes it', async () => {
+  for (const { name, copy } of APPS) {
+    for (const { from } of copy) {
+      assert.ok(!NOT_NEEDED_ONLINE.includes(from), `${name}/${from}`)
+      if (from !== 'dist') assert.ok(await exists(join(repoRoot, 'apps', name, from)), `${name}/${from}`)
+    }
+  }
 })
 
 test('every app has a LICENSE, except Song Maker', async () => {
