@@ -65,7 +65,7 @@ define(['style/grid.scss', 'data/Config', 'data/Colors', 'grid/Tile', 'grid/AI']
 		//do the drawing
 		this.canvas.addEventListener('mousemove', this._hover.bind(this));
 		this.canvas.addEventListener('mousedown', this._clicked.bind(this));
-        this.canvas.addEventListener('mouseup', this._mouseUp.bind(this));
+        window.addEventListener('mouseup', this._mouseUp.bind(this));
 
         this.canvas.addEventListener('touchmove', this._hover.bind(this));
         this.canvas.addEventListener('touchend', this._mouseUp.bind(this));
@@ -130,6 +130,11 @@ define(['style/grid.scss', 'data/Config', 'data/Colors', 'grid/Tile', 'grid/AI']
 		};
 	};
 
+	Grid.prototype._isOnGrid = function(tilePos) {
+		return tilePos.x >= 0 && tilePos.x < Config.gridWidth &&
+			tilePos.y >= 0 && tilePos.y < Config.gridHeight;
+	};
+
 	Grid.prototype._clicked = function(e) {
         this.mouseDrag = true;
 
@@ -143,7 +148,7 @@ define(['style/grid.scss', 'data/Config', 'data/Colors', 'grid/Tile', 'grid/AI']
 				var touch = e.changedTouches[i];
 				var touchTilePos = this._tileAtPosition(touch.clientX, touch.clientY);
 				// Ignore tile if click happens to be outside of grid
-				if (touchTilePos.y < Config.gridHeight) {
+				if (this._isOnGrid(touchTilePos)) {
 					this._addTile(touchTilePos.x, touchTilePos.y);
 					this.lastDragTile = touchTilePos;
 				}
@@ -179,7 +184,7 @@ define(['style/grid.scss', 'data/Config', 'data/Colors', 'grid/Tile', 'grid/AI']
 		var tile = this._tiles[tilePos.x];
 
 		// Call click event on mousedrag
-		if (this.mouseDrag && (tilePos.x !== this.lastDragTile.x || tilePos.y !== this.lastDragTile.y)) {
+		if (this.mouseDrag && this._isOnGrid(tilePos) && (tilePos.x !== this.lastDragTile.x || tilePos.y !== this.lastDragTile.y)) {
 			this.lastDragTile = tilePos;
 			this._clicked(e);
 		}
