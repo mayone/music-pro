@@ -12,7 +12,7 @@ Music experiments you can play in the browser. Adapted from Google Creative Lab'
 | `apps/melodymaker` | Melody Maker | webpack, old toolchain | googlecreativelab/chrome-music-lab at `fd9aa84` |
 | `apps/soundwaves` | Sound Waves | gulp, old toolchain | googlecreativelab/chrome-music-lab at `fd9aa84` |
 
-Each app has its own `package.json`. Song Maker, Arpeggios and Piano Roll build with pnpm from their own lockfile. Melody Maker and Sound Waves still use their old toolchains and are not built or deployed yet; see [#22](https://github.com/mayone/music-pro/issues/22). To build and run an app, see the README in its folder.
+Each app has its own `package.json`. The apps listed in [`scripts/apps.mjs`](scripts/apps.mjs) are on the site and build with pnpm from their own lockfile. The other apps still use their old toolchains and are not built or deployed yet; see [#22](https://github.com/mayone/music-pro/issues/22). To build and run an app, see the README in its folder.
 
 ### Arpeggios
 
@@ -32,7 +32,7 @@ Sounds travel through the air like waves through water – but a lot faster. The
 
 ## Build the site
 
-The site needs Node.js 26 and pnpm 12.29.0. `pnpm build` at the repo root builds Song Maker, Arpeggios and Piano Roll and puts the whole site, with the landing page from `site/`, into `out/`. `pnpm test` runs the tests in `tests/`. GitHub Actions runs them on every pull request and on every push to `main`.
+The site needs Node.js 26 and pnpm 12.29.0. `pnpm build` at the repo root builds every app listed in `scripts/apps.mjs` and puts the whole site, with the landing page from `site/`, into `out/`. `pnpm test` runs the tests in `tests/`. GitHub Actions runs them on every pull request and on every push to `main`.
 
 The Song Maker tests need the packages that `pnpm build` installs. Run `pnpm build` once before `pnpm test`.
 
