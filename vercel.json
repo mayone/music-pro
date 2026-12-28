@@ -49,6 +49,8 @@
     { "src": "^/arpeggios$", "status": 308, "headers": { "Location": "/arpeggios/" } },
     { "src": "^/pianoroll$", "status": 308, "headers": { "Location": "/pianoroll/" } },
     { "src": "^/melodymaker$", "status": 308, "headers": { "Location": "/melodymaker/" } },
+    { "src": "^/harmonics$", "status": 308, "headers": { "Location": "/harmonics/" } },
+    { "src": "^/strings$", "status": 308, "headers": { "Location": "/strings/" } },
     { "handle": "filesystem" },
     { "src": "^/songmaker/(song|embed)/\\d+/?$", "dest": "/songmaker/index.html" }
   ]
