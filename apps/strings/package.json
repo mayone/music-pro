@@ -1,0 +1,11 @@
+{
+  "name": "strings",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "mkdir -p dist && cp node_modules/tone/build/Tone.js dist/ && cp node_modules/tone/LICENSE.md dist/Tone.LICENSE.md"
+  },
+  "dependencies": {
+    "tone": "14.7.40"
+  }
+}

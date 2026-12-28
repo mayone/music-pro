@@ -1,6 +1,6 @@
 // class:	ThreadController
 // desc:
-// ------------------------------------------------	
+// ------------------------------------------------
 var ThreadController = function() {
 
 	// ----------------
@@ -35,7 +35,7 @@ var ThreadController = function() {
 	// my upper left corner position
 	this.xp; this.yp;
 	// width and height of the bounding box drawing area of each harmonic
-	this.boxWidth; this.boxHeight;	
+	this.boxWidth; this.boxHeight;
 	// user speed low limit where we can grab and hold string (as ratio)
 	this.rSpdGrab = 0.1;
 	// distance to travel (pixels) when we're considered at min/max speed
@@ -60,7 +60,7 @@ var ThreadController = function() {
 	this.isDebugDrawingOn = false;
 	// Grabber object linked to mouse
 	this.grabberMouse;
-	
+
 	// offset all of the above arrNoteLength values by this (where the first note starts)
 	this.tNoteOff = 0;
 	// initialize
@@ -69,9 +69,9 @@ var ThreadController = function() {
 
 // function:	init
 // desc:
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.init = function() {
-	
+
 	// canvas
 	this.cv = ctx;
 	// Sound
@@ -82,9 +82,9 @@ ThreadController.prototype.init = function() {
 		// Make one for the top part of the string, one for bottom.
 		for (var i = 0; i < howMany; i++) {
 			segment = (i == 0) ? "top" : "bottom";
-			player = new Tone.Player("./audio/harp_" + h + "_" + segment + ".mp3").toMaster();
+			player = new Tone.Player("./audio/harp_" + h + "_" + segment + ".mp3").toDestination();
 			player.retrigger = true; // allow it to be played and layered
-			player.volume.value = -9.0;
+			player.volume.value = -0.9;
 			this.arrPlayers[h][i] = player;
 		}
 	}
@@ -98,13 +98,13 @@ ThreadController.prototype.init = function() {
 	// Do the math to set their positions
 	this.setThreadPositions();
 	var x0, y0, x1, y1, isTop;
-	// Now go through and create the objects themselves	
+	// Now go through and create the objects themselves
 	// Go through all the harmonics (e.g. six across)
 	for (var h = 0; h < HARMONICS; h++) {
 		// There are two strings for each harmonic, except the first one.
 		howMany = h == 0 ? 1 : 2;
 		// Create two strings for each harmonic
-		for (var i = 0; i < howMany; i++) {	
+		for (var i = 0; i < howMany; i++) {
 			// We make the top string first
 			isTop = (i == 0);
 			// Get the positions
@@ -113,20 +113,20 @@ ThreadController.prototype.init = function() {
 			x1 = this.arrThreadPositions[i][1][0];
 			y1 = this.arrThreadPositions[i][1][1];
 			// Create the thread. The parameters are:
-			// start x, start y, end x, end y, thread index number, harmonic index number, 
+			// start x, start y, end x, end y, thread index number, harmonic index number,
 			// isTop: whether it's top or bottom, then link to this object
 			var thr = new Thread(x0, y0, x1, y1, i, h, isTop, this);
 			this.arrThreads.push(thr);
 		}
 	}
 }
-	
+
 // function:	init
 // desc:        Here is where we set the length and positions
 //              of strings. It's used in two places: First
 //              when initializing the thread objects, then each
 //              time we resize the browser.
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.setThreadPositions = function() {
 
 	var x, y, threadLength, thr, howMany;
@@ -160,7 +160,7 @@ ThreadController.prototype.setThreadPositions = function() {
 
 // function:	begin
 // desc:
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.begin = function() {
 	// initialize timer
 	var d = new Date(); this.t0 = d.getTime()/1000;
@@ -170,7 +170,7 @@ ThreadController.prototype.begin = function() {
 
 // function:	redraw
 // desc:
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.redraw = function() {
 	// update me
 	this.upd();
@@ -178,7 +178,7 @@ ThreadController.prototype.redraw = function() {
 
 // function:	checkInstantGrab
 // desc:      check instant grab if they clicked right on top of a thread
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.checkInstantGrab = function() {
 
 	for (var i = 0; i < this.arrThreads.length; i++) {
@@ -189,41 +189,41 @@ ThreadController.prototype.checkInstantGrab = function() {
 
 // function:	isGrabbing
 // desc:
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.isGrabbing = function() {
 	return (this.grabbed > 0);
 }
 
 // function:	getMouseX
 // desc:
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.getMouseX = function() {
 	// return mouseX;
 }
 
 // function:	getMouseY
 // desc:
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.getMouseY = function() {
 	// return mouseY;
 }
 
 // function:	upd
 // desc:
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.upd = function() {
-	
+
 	// Redraw the tick marks
 	this.redrawTicks();
-	
+
 	// update all threads
 	for (var i = 0; i < this.arrThreads.length; i++) {
 		this.arrThreads[i].upd();
 	}
 	// update position
 	this.updPos();
-	
-	
+
+
 	for (var i = 0; i < this.arrGrabbers.length; i++) {
 		this.arrGrabbers[i].upd();
 		if (this.isDebugDrawingOn) {
@@ -233,7 +233,7 @@ ThreadController.prototype.upd = function() {
 	// Is the mouse pressed?
 	if (isMousePressing) {
 		this.updPlay();
-		
+
 	} else {
 		this.updNorm();
 	}
@@ -241,15 +241,15 @@ ThreadController.prototype.upd = function() {
 	for (var i = 0; i < this.arrThreads.length; i++) {
 		this.arrThreads[i].redraw();
 	}
-	
+
 	// Redraw the grey circle nodes
 	this.redrawNodes();
-	
+
 }
 
 // function:	getSpd
 // desc:		returns my current speed as ratio 0 (slowest) to fastest (1)
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.getSpd = function() {
 	// return average speed
 	return this.rSpd;
@@ -257,33 +257,33 @@ ThreadController.prototype.getSpd = function() {
 
 // function:	getSpdAvg
 // desc:		returns my recent average speed as ratio 0 (slowest) to fastest (1)
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.getSpdAvg = function() {
 	// return average speed
 	return this.rSpdAvg;
-}		
+}
 
 // function:	updPos
 // desc:
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.updPos = function() {
-	
+
 	// how much time has elapsed since last update?
 	var d = new Date(); this.t1 = d.getTime()/1000;
 	var elap = this.t1-this.t0;
 	this.t0 = this.t1;
-	
+
 	// get new position
 	this.xp1 = this.getMouseX(); this.yp1 = this.getMouseY();
 	// update point objects
 	this.pt0.x = this.xp0; this.pt0.y = this.yp0;
 	this.pt1.x = this.xp1; this.pt1.y = this.yp1;
-	// 
+	//
 	var dx = this.xp1-this.xp0;
 	var dy = this.yp1-this.yp0;
 	//
 	this.dist = Math.sqrt(dx*dx + dy*dy);
-	
+
 	// current speed - pixels per second
 	this.spd = this.dist/elap;
 	// normalize it from 0 to 1
@@ -296,7 +296,7 @@ ThreadController.prototype.updPos = function() {
 
 // function:	updNorm
 // desc:
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.updNorm = function() {
 	// store current mouse pos and don't do anything else
 	this.xp0 = this.getMouseX(); this.yp0 = this.getMouseY();
@@ -304,7 +304,7 @@ ThreadController.prototype.updNorm = function() {
 
 // function:	upd
 // desc:
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.updPlay = function() {
 	//
 	var xi; var yi; var th;
@@ -320,7 +320,7 @@ ThreadController.prototype.updPlay = function() {
 			if (this.isDemoMode == 1) this.drawMark(xi, yi);
 			// if it's not already grabbed, grab it
 			if (!th.isGrabbed) {
-				// 
+				//
 				// is the user moving too fast to allow grabbing of this string?
 				if(this.getSpdAvg() <= this.rSpdGrab) {
 					// grab new thread - by user
@@ -335,21 +335,21 @@ ThreadController.prototype.updPlay = function() {
 }
 
 // grabThread
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.grabThread = function(th,xp,yp,byUser,fish) {
 	this.grabbed++;
 	th.grab(xp, yp, byUser, fish);
 }
 
 // pluckThread
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.pluckThread = function(th,xp,yp,byUser,fish) {
 	th.pluck(xp, yp, byUser, fish);
 }
 
 // function:	dropThread
 // desc:
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.dropThread = function(th) {
 	this.grabbed--;
 	th.drop();
@@ -357,7 +357,7 @@ ThreadController.prototype.dropThread = function(th) {
 
 // function:	dropAll
 // desc:
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.dropAll = function() {
 	for (var i = 0; i < this.arrThreads.length; i++) {
 		if (this.arrThreads[i].isGrabbed) {
@@ -367,12 +367,12 @@ ThreadController.prototype.dropAll = function() {
 }
 
 /**
- * ------------------------------------------------	
+ * ------------------------------------------------
  * Update the size.
- * ------------------------------------------------	
+ * ------------------------------------------------
  */
 ThreadController.prototype.updateSizeAndPosition = function() {
-	// 
+	//
 	var drawAreaWidth = (width - leftMargin - rightMargin);
 	var drawAreaHeight = (height - topMargin - bottomMargin);
 	// What's the aspect ratio? Width / height, e.g. 2:1 = 2.0.
@@ -409,16 +409,16 @@ ThreadController.prototype.updateSizeAndPosition = function() {
 
 // function:	redrawTicks
 // desc:        Redraw the tick marks
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.redrawTicks = function() {
 	// Draw tick marks
-	var howManyTicks, x, y;	
+	var howManyTicks, x, y;
 	for (var h = 0; h < HARMONICS; h++) {
 		if (h < 2) {
 			howManyTicks = 0; // Don't need to draw any for the first two
 		} else {
 			howManyTicks = h - 1;
-			x = this.xLeft + h * this.boxWidth + 0.5 * this.boxWidth;			
+			x = this.xLeft + h * this.boxWidth + 0.5 * this.boxWidth;
 			y = this.yTop + (this.boxHeight / (h+1));
 		}
 		// Draw all the ticks
@@ -431,7 +431,7 @@ ThreadController.prototype.redrawTicks = function() {
 
 // function:	redrawNodes
 // desc:        Draw a circle node at each node point
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.redrawNodes = function() {
 	// Draw a circle at the top of each string
 	for (var i = 0; i < this.arrThreads.length; i++) {
@@ -447,20 +447,20 @@ ThreadController.prototype.redrawNodes = function() {
 
 // function:	drawNodeAt
 // desc:        Draw a circle node centered at x, y
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.drawNodeAt = function(x, y) {
 	this.cv.beginPath();
 	this.cv.fillStyle = getColor(this.nodeColor);
 	this.cv.arc(x, y, this.nodeRadius, 0, Math.PI*2, false);
 	this.cv.fill();
-	this.cv.closePath();	
+	this.cv.closePath();
 }
 
 
 // function:	drawTickAt
 // desc:        Draw a small tick mark centered at ax, y
-// ------------------------------------------------	
-ThreadController.prototype.drawTickAt = function(x, y) {	
+// ------------------------------------------------
+ThreadController.prototype.drawTickAt = function(x, y) {
 	this.cv.beginPath();
 	this.cv.lineCap = "round";
 	this.cv.strokeStyle = getColor(this.tickColor);
@@ -468,12 +468,12 @@ ThreadController.prototype.drawTickAt = function(x, y) {
   	this.cv.moveTo(x - this.tickSize/2, y);
   	this.cv.lineTo(x + this.tickSize/2, y);
 	this.cv.stroke();
-	this.cv.closePath();	
+	this.cv.closePath();
 }
 
 // function:	createGrabber
 // desc:        Create a new grabber object
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.createGrabber = function(isMousePm, touchIdPm) {
 	var g = new ThreadGrabber(this, isMousePm, touchIdPm);
 	// add me to the River array
@@ -483,7 +483,7 @@ ThreadController.prototype.createGrabber = function(isMousePm, touchIdPm) {
 
 // function:	destroyGrabber
 // desc:        Create a new grabber object
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.destroyGrabber = function(grabberPm) {
 	var g;
 	for (var i = 0; i < this.arrGrabbers.length; i++) {
@@ -497,28 +497,28 @@ ThreadController.prototype.destroyGrabber = function(grabberPm) {
 
 // function:	getMouseX
 // desc:
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.getMouseX = function() {
 	return xMouse;
 }
 
 // function:	getMouseY
 // desc:
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.getMouseY = function() {
 	return yMouse;
 }
 
 // function:	mouseDown
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.mouseDown = function() {
 	// Create grabber object - linked to mouse
 	var g = this.createGrabber(true, -1);
 	this.grabberMouse = g;
-	
+
 	this.isMouseDown = true;
 	// check instant grab - in case they pressed right on top of a thread
-	this.checkInstantGrab();	
+	this.checkInstantGrab();
 	// stop updating
 	// if we currently have one
 	if (this.isGrabbing()) {
@@ -527,11 +527,11 @@ ThreadController.prototype.mouseDown = function() {
 }
 
 // function:	mouseUp
-// ------------------------------------------------	
+// ------------------------------------------------
 ThreadController.prototype.mouseUp = function() {
 	// Destroy grabber object
 	this.destroyGrabber(this.grabberMouse);
-		
+
 	// stop updating
 	this.isMouseDown = false;
 	// if we currently have one
