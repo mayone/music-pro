@@ -113,8 +113,8 @@ var touchEnded = function (e) {
 		} else if (MODE == 1) {
 			var g;
 			// find the grabber we should destroy
-			for (var i = 0; i < m.arrGrabbers.length; i++) {
-				g = m.arrGrabbers[i];
+			for (var j = 0; j < m.arrGrabbers.length; j++) {
+				g = m.arrGrabbers[j];
 				if (g.touchId == touch.identifier) {
 					// let go of threads if it's holding any
 					g.dropAll();
@@ -134,44 +134,6 @@ var touchEnded = function (e) {
 
 	}
 
-
-};
-
-// Removes cancelled touches from the currentTouches array.
-var touchCancelled = function (e) {
-	var touches = e.changedTouches;
-	for (var i=0; i < touches.length; i++) {
-		var currentTouchIndex = findCurrentTouchIndex(touches[i].identifier);
-
-		// Harmonics mode
-		if (mode == 0) {
-
-		// Strings mode
-		} else if (mode == 1) {
-			var g;
-			// find the grabber we should destroy
-			for (var i = 0; i < m.arrGrabbers.length; i++) {
-				g = m.arrGrabbers[i];
-				if (g.touchId == touch.identifier) {
-					m.destroyGrabber(g);
-				}
-			}
-		// Wind mode
-		} else if (mode == 2) {
-
-		// Bars mode
-		} else {
-
-		}
-
-		// Now remove the touch object
-		if (currentTouchIndex >= 0) {
-			// Remove the touch record.
-			currentTouches.splice(currentTouchIndex, 1);
-		} else {
-			console.log('Touch was not found!');
-		}
-	}
 
 };
 
@@ -278,7 +240,7 @@ var begin = function() {
 	// Set up an event listener to catch cancelled touches.
 	canvasElement.addEventListener('touchcancel', function(e) {
 		e.preventDefault();
-		touchCancelled(e);
+		touchEnded(e);
 	});
 	// Mouse events
 	canvasElement.addEventListener('mousedown', function(e) {
@@ -290,11 +252,9 @@ var begin = function() {
 		e.preventDefault();
 		mouseMove(e);
 	});
-	// Mouse events
-	canvasElement.addEventListener('mouseup', function(e) {
-		e.preventDefault();
-		mouseUp(e);
-	});
+	// The release can happen outside the window, and a context menu swallows it
+	window.addEventListener('mouseup', mouseUp);
+	window.addEventListener('contextmenu', mouseUp);
 
 	// start the drawing loop.
 	requestAnimFrame(render);
