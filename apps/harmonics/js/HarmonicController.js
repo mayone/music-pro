@@ -60,8 +60,17 @@ HarmonicController.prototype.upd = function() {
 
 	// Update the tracks
 	for (var i = 0; i < HARMONICS; i++) {
-		this.arrHarmonics[i].isATouchOverMe = false;
 		this.arrHarmonics[i].upd();
+	}
+
+	this.updPlaying();
+}
+
+// A release calls this too: the browser draws no frames while the page is hidden
+HarmonicController.prototype.updPlaying = function() {
+
+	for (var i = 0; i < HARMONICS; i++) {
+		this.arrHarmonics[i].isATouchOverMe = false;
 	}
 
 	// Is the mouse pressed?
@@ -119,5 +128,6 @@ HarmonicController.prototype.mouseDown = function() {
 // function:	mouseUp
 // ------------------------------------------------
 HarmonicController.prototype.mouseUp = function() {
+	this.updPlaying();
 }
 
