@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       tone:
-        specifier: 14.7.40
-        version: 14.7.40
+        specifier: ^15.1.22
+        version: 15.1.22
 
 packages:
 
@@ -18,18 +18,15 @@ packages:
     resolution: {integrity: sha512-Q7uQeXR2XfuvErVZpkPQR71QDIuQ7jNCDgERD8JWLWyREcNj3MGHnt8DMstJPlCnwx5SwNcDsg7ZB/5GqcW+LQ==}
     engines: {node: '>=6.9.0'}
 
-  automation-events@2.0.19:
-    resolution: {integrity: sha512-6RUNmFkmTYXq/W+ovdwLdqqj44rGh9+dGjg4qLaktVHYT1+c+PdlYAkaCn/H2AaqprW9NZhK+jsXT4t8izPV+w==}
-    engines: {node: '>=10.15.3'}
+  automation-events@7.1.19:
+    resolution: {integrity: sha512-cD+TLhJTI0q4AI3ktd353lrGZiVa9AchowSDzQzzGjSoYe22js4vlS32VUtWuaulghi1Yq0KYNWKk9wWuGymPA==}
+    engines: {node: '>=18.2.0'}
 
-  standardized-audio-context@24.1.26:
-    resolution: {integrity: sha512-Grm5EZGcg7hDmLZWbyZ/93dBzlRii9HUmRjmyyatissEzdBPxeA4Ptt9VjtYnd0mEOzxxbS222SxpbYnV57JFA==}
+  standardized-audio-context@25.3.77:
+    resolution: {integrity: sha512-Ki9zNz6pKcC5Pi+QPjPyVsD9GwJIJWgryji0XL9cAJXMGyn+dPOf6Qik1AHei0+UNVcc4BOCa0hWLBzlwqsW/A==}
 
-  tone@14.7.40:
-    resolution: {integrity: sha512-UFp3c2uDZcdu4OpFRcvl8L04b/xKujpb87Nx4zJZcuJ37Zj0VuFCD8N7MJjoIoRZpJ8qSSQzGBw7oSUtfW9eWg==}
-
-  tslib@1.14.1:
-    resolution: {integrity: sha512-Xni35NKzjgMrwevysHTCArtLDpPvye8zV/0E4EyYn43P7/7qvQwPh9BGkHewbMulVntbigmcT7rdX3BNo9wRJg==}
+  tone@15.1.22:
+    resolution: {integrity: sha512-TCScAGD4sLsama5DjvTUXlLDXSqPealhL64nsdV1hhr6frPWve0DeSo63AKnSJwgfg55fhvxj0iPPRwPN5o0ag==}
 
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
@@ -38,22 +35,20 @@ snapshots:
 
   '@babel/runtime@7.29.20': {}
 
-  automation-events@2.0.19:
+  automation-events@7.1.19:
     dependencies:
       '@babel/runtime': 7.29.20
       tslib: 2.9.1
 
-  standardized-audio-context@24.1.26:
+  standardized-audio-context@25.3.77:
     dependencies:
       '@babel/runtime': 7.29.20
-      automation-events: 2.0.19
+      automation-events: 7.1.19
       tslib: 2.9.1
 
-  tone@14.7.40:
+  tone@15.1.22:
     dependencies:
-      standardized-audio-context: 24.1.26
-      tslib: 1.14.1
-
-  tslib@1.14.1: {}
+      standardized-audio-context: 25.3.77
+      tslib: 2.9.1
 
   tslib@2.9.1: {}

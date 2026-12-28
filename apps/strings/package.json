@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "mkdir -p dist && cp node_modules/tone/build/Tone.js dist/ && cp node_modules/tone/LICENSE.md dist/Tone.LICENSE.md"
+    "build": "mkdir -p dist && cp node_modules/tone/build/Tone.js node_modules/tone/build/Tone.js.LICENSE.txt dist/ && cp node_modules/tone/LICENSE.md dist/Tone.LICENSE.md"
   },
   "dependencies": {
-    "tone": "14.7.40"
+    "tone": "^15.1.22"
   }
 }

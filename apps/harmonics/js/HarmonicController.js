@@ -120,8 +120,8 @@ HarmonicController.prototype.updateSizeAndPosition = function() {
 // function:	mouseDown
 // ------------------------------------------------
 HarmonicController.prototype.mouseDown = function() {
-	if (Tone.context.state !== "running") {
-    Tone.context.resume();
+	if (Tone.getContext().state !== "running") {
+    Tone.getContext().resume();
   }
 }
 
