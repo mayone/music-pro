@@ -430,7 +430,7 @@ Thread.prototype.startOsc = function() {
 Thread.prototype.playNote = function(vol, pan) {
 	var p;
 	var pluck = this.m.lastPluck = {};
-	var isLocked = Tone.context.state !== 'running';
+	var isLocked = Tone.getContext().state !== 'running';
 	Tone.start().then(() => {
         // Plucks that wait for the audio to unlock would all sound at once, so keep only the last one
         if (isLocked && pluck !== this.m.lastPluck) return;

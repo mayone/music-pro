@@ -217,7 +217,7 @@ window.addEventListener('load', function() {
  */
 var render = function() {
 
-	t1 = Tone.context.currentTime;
+	t1 = Tone.getContext().currentTime;
 	timeDelta = t1-t0;
 	// clear the draw area
 	ctx.clearRect(0, 0, width, height);
@@ -410,8 +410,8 @@ window.addEventListener('resize', rsize, false);
 // Browsers unlock audio on mousedown, touchend and click, not on touchstart
 ['mousedown', 'touchend', 'click'].forEach(function(type) {
 	window.addEventListener(type, function() {
-		if (Tone.context.state !== 'running') {
-			Tone.context.resume();
+		if (Tone.getContext().state !== 'running') {
+			Tone.getContext().resume();
 		}
 	}, false);
 });
