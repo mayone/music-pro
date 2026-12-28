@@ -11,6 +11,7 @@ The Music Pro contributors changed the files listed below. Most of the changes u
 - `index.html`
 - `js/Thread.js`
 - `js/ThreadController.js`
+- `js/ThreadGrabber.js`
 - `js/index.js`
 
 ## Files from the live site that are not in the upstream folder
