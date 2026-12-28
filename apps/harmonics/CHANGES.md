@@ -15,4 +15,4 @@ The Music Pro contributors changed the files listed below. Most of the changes u
 
 ## Files from the live site that are not in the upstream folder
 
-- `js/Touchstart.js`
+- `js/Touchstart.js`, changed so that a mouse click also closes the start screen
