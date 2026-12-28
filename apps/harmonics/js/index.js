@@ -1,7 +1,21 @@
+/********************************************************
+Copyright 2016 Google Inc. All Rights Reserved.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*********************************************************/
+
+
 window.isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-
-var query = window.location.search.slice(1);
-
 
 
 // --------------------------------------------------
@@ -9,28 +23,8 @@ var query = window.location.search.slice(1);
 // --------------------------------------------------
 // What global mode are we in?
 // 0: Harmonics (the wavy things), 1: Strings (plucking strings)
-var MODE = 1;
+var MODE = 0;
 
-function parseQueryString(){
-	var q = window.location.search.slice(1).split('&');
-	for(var i=0; i < q.length; ++i){
-		var qi = q[i].split('=');
-		q[i] = {};
-		q[i][qi[0]] = qi[1];
-	}
-	return q;
-}
-
-var q = parseQueryString();
-for(var i=0; i < q.length; i++){
-	if(q[i].mode != undefined){
-		if(Number(q[i].mode) == 1) MODE = Number(q[i].mode);
-	}
-}
-
-// if(query == "mode=1"){
-// 	MODE =1;
-// }
 // Store PI as global constant.
 var MATH_PI = Math.PI;
 // How many harmonics to make
@@ -92,7 +86,7 @@ var touchStarted = function (e) {
 		});
 		// Harmonics mode
 		if (MODE == 0) {
-			
+
 		// Strings mode
 		} else if (MODE == 1) {
 			m.createGrabber(false, touch.identifier);
@@ -118,7 +112,7 @@ var touchMoved = function (e) {
 		} else {
 			console.log('Touch was not found!');
 		}
-	}	
+	}
 };
 
 // Draws a line to the final touch position on the canvas and then
@@ -132,7 +126,7 @@ var touchEnded = function (e) {
 
 		// Harmonics mode
 		if (MODE == 0) {
-		
+
 		// Strings mode
 		} else if (MODE == 1) {
 			var g;
@@ -155,7 +149,7 @@ var touchEnded = function (e) {
 		} else {
 			console.log('Touch was not found!');
 		}
-	
+
 	}
 
 
@@ -166,10 +160,10 @@ var touchCancelled = function (e) {
 	var touches = e.changedTouches;
 	for (var i=0; i < touches.length; i++) {
 		var currentTouchIndex = findCurrentTouchIndex(touches[i].identifier);
-		
+
 		// Harmonics mode
 		if (mode == 0) {
-		
+
 		// Strings mode
 		} else if (mode == 1) {
 			var g;
@@ -180,14 +174,14 @@ var touchCancelled = function (e) {
 					m.destroyGrabber(g);
 				}
 			}
-		// Wind mode			
+		// Wind mode
 		} else if (mode == 2) {
 
 		// Bars mode
 		} else {
-		
-		}	
-		
+
+		}
+
 		// Now remove the touch object
 		if (currentTouchIndex >= 0) {
 			// Remove the touch record.
@@ -209,16 +203,16 @@ var mouseDown = function(e) {
 	m.mouseDown(e);
 	isMousePressing = true;
 	xMouse = e.clientX * 2;
-	yMouse = e.clientY * 2;			
+	yMouse = e.clientY * 2;
 }
 
-var mouseMove = function(e) {	
+var mouseMove = function(e) {
 	xMouse = e.clientX * 2;
 	yMouse = e.clientY * 2;
 };
 
 var mouseUp = function(e) {
-	m.mouseUp(e);	
+	m.mouseUp(e);
 	isMousePressing = false;
 };
 
@@ -230,34 +224,34 @@ window.addEventListener('load', function() {
  	// create canvases
 	canvasElement = document.getElementById("canvas0");
 	ctx = canvasElement.getContext("2d");
-	
-	// initialize mouse position -- *** might need to look at this later, 
+
+	// initialize mouse position -- *** might need to look at this later,
 	// as it initializes to the top left corner, the initial mouse down moment
 	// might be seen as a giant jump
 	xMouse = 0; yMouse = 0;
-	
+
 	// Harmonics mode
 	if (MODE == 0) {
 		// create main object
-		m = new HarmonicController();			
+		m = new HarmonicController();
 	// Strings mode
 	} else if (MODE == 1) {
 		// create main object
-		m = new ThreadController();	
+		m = new ThreadController();
 	}
 	// run the resize function now
-	rsize();	
+	rsize();
 	// start now
 	begin();
 });
 
 /**
- * ------------------------------------------------	
+ * ------------------------------------------------
  * Update loop run via requestAnimationFrame.
- * ------------------------------------------------	
+ * ------------------------------------------------
  */
 var render = function() {
-	
+
 	t1 = Tone.context.currentTime;
 	timeDelta = t1-t0;
 	// clear the draw area
@@ -265,18 +259,18 @@ var render = function() {
 	// ThreadController object update
 	m.upd();
 	// increment for the next loop
-	t0 = t1;			
+	t0 = t1;
 	// next frame
 	requestAnimFrame(render);
 };
 
 /**
- * ------------------------------------------------	
+ * ------------------------------------------------
  * Begin dots' warmup before the song begins.
- * ------------------------------------------------	
+ * ------------------------------------------------
  */
 var begin = function() {
-		
+
 	rsize();
 	m.begin();
 	// Set up an event listener for new touches.
@@ -301,29 +295,29 @@ var begin = function() {
 	});
 	// Set up an event listener to catch cancelled touches.
 	canvasElement.addEventListener('touchcancel', function(e) {
-		e.preventDefault();		
+		e.preventDefault();
 		touchCancelled(e);
 	});
 	// Mouse events
 	canvasElement.addEventListener('mousedown', function(e) {
-		e.preventDefault();		
+		e.preventDefault();
 		mouseDown(e);
 	});
 	// Mouse events
 	canvasElement.addEventListener('mousemove', function(e) {
-		e.preventDefault();		
+		e.preventDefault();
 		mouseMove(e);
 	});
 	// Mouse events
 	canvasElement.addEventListener('mouseup', function(e) {
-		e.preventDefault();		
+		e.preventDefault();
 		mouseUp(e);
 	});
 
-	// start the drawing loop.			
-	requestAnimFrame(render);  
+	// start the drawing loop.
+	requestAnimFrame(render);
 };
-		
+
 // shim layer with setTimeout fallback
 window.requestAnimFrame = (function(){
   return  window.requestAnimationFrame       ||
@@ -356,18 +350,18 @@ function getColorMinusAlpha(color, alp) {
 	var b = Math.round(color[2]);
 	var a = alp;
 	return 'rgba('+r+','+g+','+b+','+a+')';
-}		
+}
 // linear extrapolate
 function lerp(a, b, t) {
 	return a + (b-a)*t;
 }
-function lerpColor(a, b, t) { 
+function lerpColor(a, b, t) {
 	var c1 = lerp(a[0], b[0], t);
 	var c2 = lerp(a[1], b[1], t);
 	var c3 = lerp(a[2], b[2], t);
 	var c4 = lerp(a[3], b[3], t);
 	return [c1, c2, c3, c4];
-}		
+}
 // limit to range
 function lim(n, n0, n1) {
 	if (n < n0) { return n0; } else if (n >= n1) { return n1; } else { return n; }
@@ -385,7 +379,7 @@ function sign(n) {
 // function:	lim
 // desc:		Returns intersection of segement AB and segment EF as Point
 // 				Returns null if there is no intersection
-// params:      Takes four Points, returns a Point object 
+// params:      Takes four Points, returns a Point object
 //---------------------------------------------------------------
 var lineIntersect = function(A,B,E,F) {
     var ip, a1, a2, b1, b2, c1, c2;
@@ -418,15 +412,15 @@ var Point = function(px,py) {
 
 // When window is resized
 function rsize(e) {
-  
+
 	var lastWidth = width;
 	var lastHeight = height;
-  
+
 	width = window.innerWidth * 2;
 	height = window.innerHeight * 2;
 	// Aspect ratio of the window - e.g. 1.0 = square, 2.0 = 2:1 horizontal, 0.5 = 1:2 vertical.
 	aspectRatio = width/height;
-	
+
 	// set margins based on that
 	leftMargin = rightMargin = width * 0.1;
 	topMargin = height * 0.06;
@@ -445,42 +439,44 @@ function rsize(e) {
 		ctx.lineCap = 'round';
 	}
 
-	m.updateSizeAndPosition();		
+	m.updateSizeAndPosition();
 }
 
 window.addEventListener('resize', rsize, false);
 
 function iOSBlocker(){
+	var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+	var isAndroid = /Android/.test(navigator.userAgent) && !window.MSStream;
+
 	//full screen button on iOS
-	if (isIOS){
-		//make a full screen element and put it in front
-		var iOSTapper = document.createElement('div');
-		iOSTapper.id = 'iOSTap';
-		iOSTapper.addEventListener('touchstart', function(e){
-			e.preventDefault();
-		});
-		document.body.appendChild(iOSTapper);
-		StartAudioContext.setContext(Tone.context);
-		StartAudioContext.on(iOSTapper);
-		StartAudioContext.onStarted(function(){
-			iOSTapper.remove();
-			window.parent.postMessage('ready','*');
-		});
+	if (isIOS || isAndroid){
+		// Tone.js fix audio context state on touch devices
+		window.addEventListener('touchstart', function() {
+				if (Tone.context.state !== 'running') {
+					Tone.context.resume();
+				}
+		}, false);
 	} else {
-		window.parent.postMessage('ready','*');
+		document.documentElement.addEventListener('click', function() {
+				if (Tone.context.state !== 'running') {
+					Tone.context.resume();
+				}
+		}, false);
 	}
+
+	window.parent.postMessage("ready", "*");
 }
 
 if (MODE === 0){
-	window.addEventListener('load', function() { 
+	window.addEventListener('load', function() {
 		//send loaded message, put up an ios blocker
 		window.parent.postMessage('loaded', '*');
 		iOSBlocker();
 	}, false);
 
 } else {
-	Tone.Buffer.on('load', function(){
+	Tone.loaded().then(() => {
 		window.parent.postMessage('loaded', '*');
-		iOSBlocker();
-	});
+        iOSBlocker();
+	})
 }
