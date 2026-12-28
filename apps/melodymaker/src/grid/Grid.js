@@ -162,7 +162,9 @@ define(['style/grid.scss', 'data/Config', 'data/Colors', 'grid/Tile', 'grid/AI']
 	};
 
 	Grid.prototype._mouseUp = function(e) {
-		e.preventDefault();
+		if (e.type === 'touchend') {
+			e.preventDefault();
+		}
 
 		// Reset drag variables
 		this.mouseDrag = false;
