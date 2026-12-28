@@ -426,43 +426,24 @@ function rsize(e) {
 
 window.addEventListener('resize', rsize, false);
 
-function iOSBlocker(){
-	// send the ready message to the parent
-	var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-	var isAndroid = /Android/.test(navigator.userAgent) && !window.MSStream;
-
-	//full screen button on iOS
-	if (isIOS || isAndroid){
-		// Tone.js fix audio context state on touch devices
-		window.addEventListener('touchstart', async function() {
-				await Tone.start();
-				if (Tone.context.state !== 'running') {
-					Tone.context.resume();
-				}
-		}, false);
-	} else {
-			// Tone.js fix audio context state on touch devices
-		document.documentElement.addEventListener('click', async function() {
-				await Tone.start();
-				if (Tone.context.state !== 'running') {
-					Tone.context.resume();
-				}
-		}, false);
-	}
-
-	window.parent.postMessage("ready", "*");
-}
+// Browsers unlock audio on mousedown, touchend and click, not on touchstart
+['mousedown', 'touchend', 'click'].forEach(function(type) {
+	window.addEventListener(type, function() {
+		if (Tone.context.state !== 'running') {
+			Tone.context.resume();
+		}
+	}, false);
+});
 
 if (MODE === 0){
 	window.addEventListener('load', function() {
-		//send loaded message, put up an ios blocker
 		window.parent.postMessage('loaded', '*');
-		iOSBlocker();
+		window.parent.postMessage('ready', '*');
 	}, false);
 
 } else {
 	Tone.loaded().then(() => {
 		window.parent.postMessage('loaded', '*');
-        iOSBlocker();
+        window.parent.postMessage('ready', '*');
 	});
 }
