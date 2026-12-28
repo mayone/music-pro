@@ -407,8 +407,8 @@ function rsize(e) {
 
 window.addEventListener('resize', rsize, false);
 
-// Browsers unlock audio on mousedown, touchend and click, not on touchstart
-['mousedown', 'touchend', 'click'].forEach(function(type) {
+// touchstart cannot do the first unlock, but only it resumes a paused context before the finger lifts
+['touchstart', 'mousedown', 'touchend', 'click'].forEach(function(type) {
 	window.addEventListener(type, function() {
 		if (Tone.getContext().state !== 'running') {
 			Tone.getContext().resume();
