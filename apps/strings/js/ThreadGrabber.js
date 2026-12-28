@@ -137,7 +137,10 @@ ThreadGrabber.prototype.destroy = function() {
 // ------------------------------------------------	
 ThreadGrabber.prototype.dropAll = function() {
 	for (var i = 0; i < this.arrGrabbed.length; i++) {
-		this.arrGrabbed[i].drop();
+		// A string that snapped back by itself is still in the list, and dropping it would pluck it again
+		if (this.arrGrabbed[i].isGrabbed && this.arrGrabbed[i].fishGrab === this) {
+			this.arrGrabbed[i].drop();
+		}
 	}
 }
 
