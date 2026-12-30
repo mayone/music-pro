@@ -89,7 +89,7 @@ define(["tone", "./Notes"], function (Tone, Notes) {
 		this._releaseTime = 0.5;
 
 		/**
-		 * if all the samples are loaded
+		 * if any of the samples is loaded
 		 * @type {Boolean}
 		 */
 		this.loaded = false;
@@ -109,22 +109,18 @@ define(["tone", "./Notes"], function (Tone, Notes) {
             F4: 'F4.mp3',
             C5: 'C5.mp3',
         }
-        this._sampler = new Tone.Sampler({
-            urls: urls,
-            baseUrl: this._instrumentFolder + "/",
-            onload: this._loadedBuffer.bind(this),
-        }
-        ).toDestination();
-        
-	};
-
-	/**
-	 * internal callback when alls samples are loaded
-	 * @private
-	 */
-	Player.prototype._loadedBuffer = function(){
-        this.loaded = true;
-        this.onload();
+        this._sampler = new Tone.Sampler().toDestination();
+        const loads = Object.entries(urls).map(([note, file]) =>
+            Tone.ToneAudioBuffer.fromUrl(this._instrumentFolder + "/" + file).then((buffer) => {
+                this._sampler.add(note, buffer);
+                this.loaded = true;
+            })
+        );
+        Promise.allSettled(loads).then(() => {
+            if (this.loaded){
+                this.onload();
+            }
+        });
 	};
 
 	/**
