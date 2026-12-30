@@ -1,12 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { access, chmod, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { access, chmod, cp, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { APPS } from '../scripts/apps.mjs'
-import { assemble, buildApps, checkPnpm, main, pnpmVersionFrom, runOrThrow } from '../scripts/site-build.mjs'
+import { assemble, buildApps, checkPages, checkPnpm, filesLoadedBy, main, pnpmVersionFrom, runOrThrow } from '../scripts/site-build.mjs'
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url))
 
@@ -175,6 +175,58 @@ test('assemble fails when a listed path is missing', async (t) => {
   const { root, dirs } = await fixture(t)
   await rm(join(root, 'apps/parts/audio'), { recursive: true })
   await assert.rejects(assemble(dirs), /parts\/audio/)
+})
+
+test('filesLoadedBy lists the scripts, styles and pictures from this site', () => {
+  const html = `
+    <base href="/app/"><a href="../other/">Other</a>
+    <link href="https://fonts.googleapis.com/css?family=Poppins" rel="stylesheet">
+    <link rel="stylesheet" href="./style.css?v=2">
+    <script src='dist/Main.js'></script><script defer src=dist/vendor.js></script>
+    <img alt="" src="/site%20picture.svg">`
+  assert.deepEqual(filesLoadedBy(html, '/app/'), ['app/style.css', 'app/dist/Main.js', 'app/dist/vendor.js', 'site picture.svg'])
+})
+
+async function pageThatLoads(t, script, body) {
+  const { root, dirs } = await fixture(t)
+  await writeFile(join(root, 'apps/parts/index.html'), `<script src="${script}"></script>`)
+  await writeFile(join(root, 'apps/parts/dist/build/Main.js'), body)
+  await assemble(dirs)
+  return dirs
+}
+
+test('checkPages accepts a page when the script it loads is published', async (t) => {
+  await checkPages(await pageThatLoads(t, './dist/build/Main.js', 'start()'))
+})
+
+test('checkPages rejects a page that loads a script with another name or letter case', async (t) => {
+  for (const script of ['dist/build/Bundle.js', 'dist/build/main.js']) {
+    const dirs = await pageThatLoads(t, script, 'start()')
+    await assert.rejects(checkPages(dirs), new RegExp(`parts/index\\.html loads parts/${script}, but it is not in out/`))
+  }
+})
+
+test('checkPages rejects a page that loads an empty script', async (t) => {
+  await assert.rejects(checkPages(await pageThatLoads(t, 'dist/build/Main.js', '')), /Main\.js, but it is empty/)
+})
+
+test('main stops when a page loads a file that the build did not make', async (t) => {
+  const { root } = await fixture(t)
+  await writeFile(join(root, 'apps/parts/index.html'), '<script src="dist/Gone.js"></script>')
+  await assert.rejects(main({ root, apps: SAMPLE_APPS, versionIn: () => '12.29.0', run: () => {}, log: () => {} }), /loads parts\/dist\/Gone\.js/)
+})
+
+test('Chords has every piano sample that it plays, and none is empty', async () => {
+  const app = join(repoRoot, 'apps/chords')
+  const [, folder] = /new Player\("([^"]+)"/.exec(await readFile(join(app, 'app/sound/Arp.js'), 'utf8'))
+  const player = await readFile(join(app, 'app/sound/Player.js'), 'utf8')
+  const played = [...player.matchAll(/'([^']+\.mp3)'/g)].map(([, file]) => file)
+  assert.equal(played.length, 4)
+  const samples = await readdir(join(app, folder))
+  for (const file of played) {
+    assert.ok(samples.includes(file), file)
+    assert.ok((await stat(join(app, folder, file))).size > 0, `${file} is empty`)
+  }
 })
 
 test('buildApps installs from the lockfile, then builds, in each app folder', () => {

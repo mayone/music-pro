@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process'
-import { access, cp, mkdir, readFile, rm } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { access, cp, mkdir, readFile, readdir, rm, stat } from 'node:fs/promises'
+import { dirname, join, normalize } from 'node:path'
 import { APPS } from './apps.mjs'
 
 export function pnpmVersionFrom(packageJson) {
@@ -54,10 +54,32 @@ export async function assemble({ appsDir, siteDir, outDir, apps }) {
   }
 }
 
+export function filesLoadedBy(html, pagePath) {
+  const page = new URL(pagePath, 'https://site.invalid')
+  const tags = html.matchAll(/<(?:script|img|link)\b[^>]*?\s(?:src|href)=(?:"([^"]+)"|'([^']+)'|([^\s"'>]+))/g)
+  return [...tags]
+    .map(([, double, single, bare]) => new URL(double ?? single ?? bare, page))
+    .filter(({ origin }) => origin === page.origin)
+    .map(({ pathname }) => decodeURIComponent(pathname.slice(1)))
+}
+
+export async function checkPages({ outDir, apps }) {
+  const published = new Set(await readdir(outDir, { recursive: true }))
+  for (const { name } of apps) {
+    const html = await readFile(join(outDir, name, 'index.html'), 'utf8')
+    for (const file of filesLoadedBy(html, `/${name}/`)) {
+      if (!published.has(normalize(file))) throw new Error(`${name}/index.html loads ${file}, but it is not in out/`)
+      if ((await stat(join(outDir, file))).size === 0) throw new Error(`${name}/index.html loads ${file}, but it is empty`)
+    }
+  }
+}
+
 export async function main({ root, apps = APPS, run, versionIn, log }) {
   const appsDir = join(root, 'apps')
   const expected = pnpmVersionFrom(JSON.parse(await readFile(join(root, 'package.json'), 'utf8')))
   checkPnpm({ appsDir, apps, expected, versionIn, log })
   buildApps({ appsDir, apps, run })
-  await assemble({ appsDir, siteDir: join(root, 'site'), outDir: join(root, 'out'), apps })
+  const outDir = join(root, 'out')
+  await assemble({ appsDir, siteDir: join(root, 'site'), outDir, apps })
+  await checkPages({ outDir, apps })
 }
