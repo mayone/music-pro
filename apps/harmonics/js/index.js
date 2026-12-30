@@ -216,6 +216,8 @@ window.addEventListener('load', function() {
  * ------------------------------------------------
  */
 var render = function() {
+	// Ask for the next frame first, so that an error below does not stop the loop
+	requestAnimFrame(render);
 
 	t1 = Tone.getContext().currentTime;
 	timeDelta = t1-t0;
@@ -225,8 +227,6 @@ var render = function() {
 	m.upd();
 	// increment for the next loop
 	t0 = t1;
-	// next frame
-	requestAnimFrame(render);
 };
 
 /**
