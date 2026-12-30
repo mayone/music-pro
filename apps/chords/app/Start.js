@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-define(["StartAudioContext", "Tone/core/Tone"], function (StartAudioContext, Tone) {
+define(["startaudiocontext", "tone"], function (StartAudioContext, Tone) {
 
 	return function(){
 		// send the ready message to the parent
@@ -23,16 +23,21 @@ define(["StartAudioContext", "Tone/core/Tone"], function (StartAudioContext, Ton
 
 		// full screen button on iOS
 		if (isIOS || isAndroid) {
-			// make a full screen element and put it in front
-			var iOSTapper = document.createElement("div");
-			iOSTapper.id = "iOSTap";
-			document.body.appendChild(iOSTapper);
-      new StartAudioContext(Tone.context, iOSTapper).then(function() {
-        iOSTapper.remove();
-        window.parent.postMessage('ready','*');
-      });
+			// Tone.js fix audio context state on touch devices
+			window.addEventListener('touchstart', function() {
+					if (Tone.context.state !== 'running') {
+						Tone.context.resume();
+					}
+			}, false);
+
 		} else {
-			window.parent.postMessage('ready','*');
+			document.documentElement.addEventListener('click', function() {
+					if (Tone.context.state !== 'running') {
+						Tone.context.resume();
+					}
+			}, false);
 		}
+
+		window.parent.postMessage("ready", "*");
 	};
 });

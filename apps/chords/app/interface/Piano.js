@@ -14,8 +14,7 @@
  * limitations under the License.
  */
 
-define(["keyboard/Piano", "piano.scss", "teoria", "Tone/core/Tone"], 
-function (PianoComp, pianoStyle, teoria, Tone) {
+define(["keyboard/Piano", "piano.scss", "teoria", "tone"], function (PianoComp, pianoStyle, teoria, Tone) {
 
 	
 	var Piano = function(container, lowestNote, highestNote){
@@ -35,7 +34,7 @@ function (PianoComp, pianoStyle, teoria, Tone) {
 		this.piano.onkeydown = this.clicked.bind(this);
 
 		this.piano.oncontextstart = function(){
-			Tone.startMobile();
+			Tone.start();
 		};
 
 		/**
@@ -76,7 +75,8 @@ function (PianoComp, pianoStyle, teoria, Tone) {
 	Piano.prototype.delayTime = 0.05;
 
 	Piano.prototype.clicked = function(midiNote){
-		this.setChord(midiNote);
+        Tone.start();
+        this.setChord(midiNote);
 	};
 
 	Piano.prototype.setChord = function(pitchOctave){
@@ -101,7 +101,7 @@ function (PianoComp, pianoStyle, teoria, Tone) {
 	Piano.prototype.triggerNote = function(note, delay){
 		this.timeouts[note] = setTimeout(function(){
 			//set the note as highlighted for a short time
-			this.piano.highlight(note, "#996e19", "#996e19");
+            this.piano.highlight(note, "#996e19", "#996e19");
 			this.timeouts[note] = setTimeout(function(){
 				this.piano.keyDown(note);
 			}.bind(this), this.delayTime * 1200);
