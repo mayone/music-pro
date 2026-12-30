@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-define(["keyboard/Piano", "piano.scss", "teoria", "tone"], function (PianoComp, pianoStyle, teoria, Tone) {
+define(["keyboard/Piano", "piano.scss", "teoria"], function (PianoComp, pianoStyle, teoria) {
 
 	
 	var Piano = function(container, lowestNote, highestNote){
@@ -32,10 +32,6 @@ define(["keyboard/Piano", "piano.scss", "teoria", "tone"], function (PianoComp, 
 		this.piano = new PianoComp(this.element, lowestNote, highestNote);
 		this.piano.setHighlightColor("#ffb729");
 		this.piano.onkeydown = this.clicked.bind(this);
-
-		this.piano.oncontextstart = function(){
-			Tone.start();
-		};
 
 		/**
 		 * The callback to invoke on each click
@@ -75,8 +71,7 @@ define(["keyboard/Piano", "piano.scss", "teoria", "tone"], function (PianoComp, 
 	Piano.prototype.delayTime = 0.05;
 
 	Piano.prototype.clicked = function(midiNote){
-        Tone.start();
-        this.setChord(midiNote);
+		this.setChord(midiNote);
 	};
 
 	Piano.prototype.setChord = function(pitchOctave){

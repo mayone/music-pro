@@ -11,9 +11,6 @@ importers:
       domready:
         specifier: ^1.0.8
         version: 1.0.8
-      startaudiocontext:
-        specifier: ^1.1.0
-        version: 1.2.1
       teoria:
         specifier: ^2.5.0
         version: 2.5.0
@@ -1231,9 +1228,6 @@ packages:
 
   standardized-audio-context@25.3.77:
     resolution: {integrity: sha512-Ki9zNz6pKcC5Pi+QPjPyVsD9GwJIJWgryji0XL9cAJXMGyn+dPOf6Qik1AHei0+UNVcc4BOCa0hWLBzlwqsW/A==}
-
-  startaudiocontext@1.2.1:
-    resolution: {integrity: sha512-ooOQhOAoCwzMIRwWd9j7xF8kAMo1Wv7Zfw+q6dWDW5gxJUKx15HJXWDg89GMDqfdle9xsqPv+uioneX+bI643g==}
 
   statuses@1.5.0:
     resolution: {integrity: sha512-OpZ3zP+jT1PI7I8nemJX4AKmAX070ZkYPVWV/AaKTJl+tXCTGyVdC1a4SL8RUQYEwk/f34ZX8UTykN68FwrqAA==}
@@ -2624,8 +2618,6 @@ snapshots:
       '@babel/runtime': 7.29.20
       automation-events: 7.1.19
       tslib: 2.9.1
-
-  startaudiocontext@1.2.1: {}
 
   statuses@1.5.0: {}
 

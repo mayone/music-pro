@@ -16,7 +16,7 @@
 
 require(["domready", "main.scss", "interface/Piano", "sound/Arp",
 	"interface/Toggle", "Start", "Translation", "Touchstart"], 
-	function(domready, mainStyle, Piano, Arp, Toggle, Start, Translation){
+	function(domready, mainStyle, Piano, Arp, Toggle, Start, Translation, Touchstart){
 
 	//get the origin
 
@@ -28,6 +28,9 @@ require(["domready", "main.scss", "interface/Piano", "sound/Arp",
 	
 	Translation.load(lang, function(){
 		domready(function(){
+
+			Start();
+			Touchstart();
 
 			//the main box
 			var container = document.createElement("DIV");
@@ -44,7 +47,7 @@ require(["domready", "main.scss", "interface/Piano", "sound/Arp",
 
 			arp.load(function(){
 				window.parent.postMessage("loaded", "*");
-				Start();
+				window.parent.postMessage("ready", "*");
 			});
 
 			var toggle = new Toggle(container);

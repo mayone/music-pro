@@ -14,30 +14,16 @@
  * limitations under the License.
  */
 
-define(["startaudiocontext", "tone"], function (StartAudioContext, Tone) {
+define(["tone"], function (Tone) {
 
 	return function(){
-		// send the ready message to the parent
-		var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-		var isAndroid = /Android/.test(navigator.userAgent) && !window.MSStream;
-
-		// full screen button on iOS
-		if (isIOS || isAndroid) {
-			// Tone.js fix audio context state on touch devices
-			window.addEventListener('touchstart', function() {
-					if (Tone.context.state !== 'running') {
-						Tone.context.resume();
-					}
-			}, false);
-
-		} else {
-			document.documentElement.addEventListener('click', function() {
-					if (Tone.context.state !== 'running') {
-						Tone.context.resume();
-					}
-			}, false);
-		}
-
-		window.parent.postMessage("ready", "*");
+		// touchstart cannot do the first unlock, but it resumes a paused context
+		["touchstart", "mousedown", "touchend", "click"].forEach(function(type){
+			window.addEventListener(type, function(){
+				if (Tone.context.state !== "running"){
+					Tone.context.resume();
+				}
+			});
+		});
 	};
 });
