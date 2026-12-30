@@ -45,6 +45,7 @@ define(["tone", "./Player"], function (Tone, Player) {
 			Transport.ticks = 0;
 		}
 		this._notes = notes;
+		this._chordStart = Tone.now();
 		Transport.start();
 	};
 
@@ -54,7 +55,7 @@ define(["tone", "./Player"], function (Tone, Player) {
 	};
 
 	Arp.prototype._tick = function(time, index){
-		if (this._notes.length > index){
+		if (this._notes.length > index && time >= this._chordStart){
 			if (this.player.loaded){
 				this.player.triggerAttackRelease(this._notes[index], this.delayTime * 2.5, time);
 			}
