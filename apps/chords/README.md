@@ -1,6 +1,19 @@
+# Chords
+
+Chords requires Node.js 22.15 or later and pnpm to build (tested with Node.js 26 and pnpm 12).
+
 ## Build
 
-Chords requires node, npm and webpack to build. 
+1. `pnpm install` to install all the dependencies
+2. `pnpm build` to build the production code
 
-1. `npm install` to install all the dependencies
-2. `webpack -p` to build the production code
+## Run
+
+1. `pnpm start` to run dev server locally
+2. Go to http://localhost:9000/
+
+To host the production build, serve `index.html`, `dist/` and `audio/` from a web server.
+
+## License
+
+Modified from Google's Apache-2.0 code (see [LICENSE](LICENSE)). [CHANGES.md](CHANGES.md) lists the changed files. Some parts have other licenses; see [Licenses in the root README](../../README.md#licenses).
