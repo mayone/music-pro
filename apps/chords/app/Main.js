@@ -15,53 +15,43 @@
  */
 
 require(["domready", "main.scss", "interface/Piano", "sound/Arp",
-	"interface/Toggle", "Start", "Translation", "Touchstart"], 
-	function(domready, mainStyle, Piano, Arp, Toggle, Start, Translation, Touchstart){
+	"interface/Toggle", "Start", "Touchstart"], 
+	function(domready, mainStyle, Piano, Arp, Toggle, Start, Touchstart){
 
-	//get the origin
+	domready(function(){
 
-	var lang = "en";
+		Start();
+		Touchstart();
 
-	if (window.location.search !== ""){
-		lang = window.location.search.substring(4);
-	}
-	
-	Translation.load(lang, function(){
-		domready(function(){
+		//the main box
+		var container = document.createElement("DIV");
+		container.id = "Container";
+		document.body.appendChild(container);
 
-			Start();
-			Touchstart();
+		var lowestNote = "C3";
+		var highestNote = "C5";
 
-			//the main box
-			var container = document.createElement("DIV");
-			container.id = "Container";
-			document.body.appendChild(container);
+		//the piano
+		var piano = new Piano(container, lowestNote, highestNote);
 
-			var lowestNote = "C3";
-			var highestNote = "C5";
+		var arp = new Arp(piano.delayTime, lowestNote, "G5");
 
-			//the piano
-			var piano = new Piano(container, lowestNote, highestNote);
-
-			var arp = new Arp(piano.delayTime, lowestNote, "G5");
-
-			arp.load(function(){
-				window.parent.postMessage("loaded", "*");
-				window.parent.postMessage("ready", "*");
-			});
-
-			var toggle = new Toggle(container);
-
-			var chordSelected = false;
-
-			piano.onNotes = function(notes, root, mode){
-				chordSelected = true;
-				arp.play(notes);
-			};
-
-			toggle.onChange = function(mode){
-				piano.setMode(mode);
-			};
+		arp.load(function(){
+			window.parent.postMessage("loaded", "*");
+			window.parent.postMessage("ready", "*");
 		});
+
+		var toggle = new Toggle(container);
+
+		var chordSelected = false;
+
+		piano.onNotes = function(notes, root, mode){
+			chordSelected = true;
+			arp.play(notes);
+		};
+
+		toggle.onChange = function(mode){
+			piano.setMode(mode);
+		};
 	});
 });

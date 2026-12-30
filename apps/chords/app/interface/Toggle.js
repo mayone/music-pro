@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-define(["style/toggle.scss", "interface/ToggleSwitch", "Translation"], function (toggleStyle, Toggle, Translate) {
+define(["style/toggle.scss", "interface/ToggleSwitch"], function (toggleStyle, Toggle) {
 
 	var ModeToggle = function(container){
 
@@ -22,7 +22,7 @@ define(["style/toggle.scss", "interface/ToggleSwitch", "Translation"], function 
 		this.element.id = "ToggleContainer";
 		container.appendChild(this.element);
 
-		this.toggle = new Toggle(this.element, Translate.localize("Chords_UI_Minor"), Translate.localize("Chords_UI_Major"), true);
+		this.toggle = new Toggle(this.element, "Minor", "Major", true);
 
 		this.toggle.onchange = this.toggled.bind(this);
 
