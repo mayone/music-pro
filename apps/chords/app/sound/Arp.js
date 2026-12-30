@@ -55,9 +55,9 @@ define(["tone", "./Player"], function (Tone, Player) {
 
 	Arp.prototype._tick = function(time, index){
 		if (this._notes.length > index){
-			// if (this.player.loaded){
+			if (this.player.loaded){
 				this.player.triggerAttackRelease(this._notes[index], this.delayTime * 2.5, time);
-			// }
+			}
 		}
 	};
 

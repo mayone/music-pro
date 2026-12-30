@@ -95,7 +95,7 @@ define(["tone", "./Notes"], function (Tone, Notes) {
 		 * if all the samples are loaded
 		 * @type {Boolean}
 		 */
-		this.loaded = true;
+		this.loaded = false;
 
 		//callback when loaded
 		this.onload = function(){};
@@ -115,6 +115,7 @@ define(["tone", "./Notes"], function (Tone, Notes) {
         this._sampler = new Tone.Sampler({
             urls: urls,
             baseUrl: this._instrumentFolder + "/",
+            onload: this._loadedBuffer.bind(this),
         }
         ).toDestination();
         
@@ -137,7 +138,7 @@ define(["tone", "./Notes"], function (Tone, Notes) {
 	 */
 	Player.prototype.triggerAttackRelease = function(note, duration, time){
         //var description = this._notes[note];
-        this._sampler.triggerAttackRelease([note], 0.5);
+        this._sampler.triggerAttackRelease([note], 0.5, time);
 	};
 
 	/**
