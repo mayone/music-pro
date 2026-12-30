@@ -15,8 +15,8 @@ importers:
         specifier: ^2.5.0
         version: 2.5.0
       tone:
-        specifier: 14.7.58
-        version: 14.7.58
+        specifier: ^15.1.22
+        version: 15.1.22
     devDependencies:
       css-loader:
         specifier: ^7.1.5
@@ -1280,8 +1280,8 @@ packages:
     resolution: {integrity: sha512-o5sSPKEkg/DIQNmH43V0/uerLrpzVedkUh8tGNvaeXpfpuwjKenlSox/2O/BTlZUtEe+JG7s5YhEz608PlAHRA==}
     engines: {node: '>=0.6'}
 
-  tone@14.7.58:
-    resolution: {integrity: sha512-OzXsCkmaU/tLcNBc4M4dzHAjBzUGm+29DbWmAkAcCvpzWkLqo61RTcJa8tmS63F/7JHPiAJEOpuInMXw3mCvIg==}
+  tone@15.1.22:
+    resolution: {integrity: sha512-TCScAGD4sLsama5DjvTUXlLDXSqPealhL64nsdV1hhr6frPWve0DeSo63AKnSJwgfg55fhvxj0iPPRwPN5o0ag==}
 
   tree-dump@1.1.0:
     resolution: {integrity: sha512-rMuvhU4MCDbcbnleZTFezWsaZXRFemSqAM+7jPnzUl1fo9w3YEKOxAeui0fz3OI4EU4hf23iyA7uQRVko+UaBA==}
@@ -2665,7 +2665,7 @@ snapshots:
 
   toidentifier@1.0.1: {}
 
-  tone@14.7.58:
+  tone@15.1.22:
     dependencies:
       standardized-audio-context: 25.3.77
       tslib: 2.9.1
