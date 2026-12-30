@@ -1,5 +1,7 @@
 // Perform mobile touchstart operations
-(function() {
+define(function () {
+
+  return function() {
   var ua = navigator.userAgent;
   var isTouch = 'ontouchstart' in document.documentElement;
   var ios = ua.match(/iPhone|iPad|iPod/i);
@@ -60,13 +62,16 @@
   var start = !ios && isTouch ? document.querySelector('#start') : window;
   var event = !ios && isTouch ? 'touchend' : 'touchstart';
 
-  start.addEventListener(event,
-    function firstTouch() {
+  function firstTouch() {
       innerDiv.style.display = 'none';
       outerDiv.style.display = 'none';
 
       start.removeEventListener(event, firstTouch, false);
-    },
-    false
-  );
-})();
+      start.removeEventListener('click', firstTouch, false);
+  }
+
+  start.addEventListener(event, firstTouch, false);
+  // A touch-screen laptop also has a mouse, which sends a click but no touchend
+  start.addEventListener('click', firstTouch, false);
+  };
+});
