@@ -21,6 +21,6 @@
   "dependencies": {
     "domready": "^1.0.8",
     "teoria": "^2.5.0",
-    "tone": "14.7.58"
+    "tone": "^15.1.22"
   }
 }

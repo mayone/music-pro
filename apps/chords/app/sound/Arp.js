@@ -18,7 +18,7 @@
 
 define(["tone", "./Player"], function (Tone, Player) {
         const Sequence = Tone.Sequence;
-        const Transport = Tone.Transport;
+        const Transport = Tone.getTransport();
 	var Arp = function(delayTime, lowestNote, highestNote){
 
 		this.delayTime = delayTime;

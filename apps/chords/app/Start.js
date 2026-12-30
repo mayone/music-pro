@@ -20,8 +20,8 @@ define(["tone"], function (Tone) {
 		// touchstart cannot do the first unlock, but it resumes a paused context
 		["touchstart", "mousedown", "touchend", "click"].forEach(function(type){
 			window.addEventListener(type, function(){
-				if (Tone.context.state !== "running"){
-					Tone.context.resume();
+				if (Tone.getContext().state !== "running"){
+					Tone.getContext().resume();
 				}
 			});
 		});

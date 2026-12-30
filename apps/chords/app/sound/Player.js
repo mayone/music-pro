@@ -15,9 +15,6 @@
  */
 
 define(["tone", "./Notes"], function (Tone, Notes) {
-    const MultiPlayer = Tone.Players;
-    const Buffer = Tone.Buffer;
-
 	/**
 	 * A sample player
 	 * @param {String} folder      The folder where all the samples are contained
