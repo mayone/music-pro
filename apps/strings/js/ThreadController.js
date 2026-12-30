@@ -58,8 +58,6 @@ var ThreadController = function() {
 	this.pt1 = new Point();
 	// Draw me for debug mode
 	this.isDebugDrawingOn = false;
-	// Grabber object linked to mouse
-	this.grabberMouse;
 
 	// offset all of the above arrNoteLength values by this (where the first note starts)
 	this.tNoteOff = 0;
@@ -512,10 +510,6 @@ ThreadController.prototype.getMouseY = function() {
 // function:	mouseDown
 // ------------------------------------------------
 ThreadController.prototype.mouseDown = function() {
-	// Create grabber object - linked to mouse
-	var g = this.createGrabber(true, -1);
-	this.grabberMouse = g;
-
 	this.isMouseDown = true;
 	// check instant grab - in case they pressed right on top of a thread
 	this.checkInstantGrab();
@@ -529,9 +523,6 @@ ThreadController.prototype.mouseDown = function() {
 // function:	mouseUp
 // ------------------------------------------------
 ThreadController.prototype.mouseUp = function() {
-	// Destroy grabber object
-	this.destroyGrabber(this.grabberMouse);
-
 	// stop updating
 	this.isMouseDown = false;
 	// if we currently have one
