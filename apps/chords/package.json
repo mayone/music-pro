@@ -1,29 +1,27 @@
 {
-  "name": "Chords-Musicbox",
+  "name": "chords",
   "version": "1.0.0",
   "description": "",
-  "main": "build/Main.js",
+  "main": "dist/Main.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 0"
+    "test": "echo \"Error: no test specified\" && exit 0",
+    "start": "webpack serve --mode development",
+    "build": "webpack --mode production"
   },
   "author": "Yotam Mann",
+  "devDependencies": {
+    "css-loader": "^7.1.5",
+    "sass": "^1.109.0",
+    "sass-loader": "^17.1.1",
+    "style-loader": "^4.0.0",
+    "webpack": "^5.113.0",
+    "webpack-cli": "^7.3.3",
+    "webpack-dev-server": "^6.2.1"
+  },
   "dependencies": {
-    "autoprefixer-loader": "^2.1.0",
-    "component-resolver-webpack": "*",
-    "css-loader": "^0.17.0",
     "domready": "^1.0.8",
-    "file-loader": "*",
-    "html-loader": "*",
-    "imports-loader": "^0.6.5",
-    "node-sass": "^3.4.2",
-    "raw-loader": "*",
-    "sass-loader": "^2.0.1",
-    "soundfont-player": "^0.4.0",
     "startaudiocontext": "^1.1.0",
-    "style-loader": "*",
-    "teoria": "^2.1.1",
-    "url-loader": "*",
-    "webfontloader": "^1.6.10",
-    "webpack": "^1.12.11"
+    "teoria": "^2.5.0",
+    "tone": "14.7.58"
   }
 }

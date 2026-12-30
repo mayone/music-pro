@@ -14,41 +14,53 @@
  * limitations under the License.
  */
 
-var webpack = require("webpack");
-
-var PROD = JSON.parse(process.env.PROD_ENV || '0');
+const path = require('path');
 
 module.exports = {
-	"context": __dirname,
 	entry: {
-		"Main": "app/Main",
+		"Main": "./app/Main",
 	},
 	output: {
-		filename: "./build/[name].js",
-		chunkFilename: "./build/[id].js",
-		sourceMapFilename : "[file].map",
+		path: path.resolve(__dirname, 'dist'),
+		filename: '[name].js'
 	},
 	resolve: {
-		root: __dirname,
-		modulesDirectories : ["node_modules", "style", "third_party/Tone.js/", "app", "third_party/"],
+		alias: {
+			style: path.resolve(__dirname, 'style/')
+		},
+		modules: ["style", "app", "node_modules"],
 	},
-	plugins: PROD ? [
-	    new webpack.optimize.UglifyJsPlugin({minimize: true})
-	  ] : [],
-	 module: {
-		loaders: [
-			{
-				test: /\.scss$/,
-				loader: "style!css!autoprefixer!sass"
+	devServer: {
+		static: {
+			directory: path.join(__dirname, '/'),
+			// Skip node_modules and dist: a watcher for each installed file makes the
+			// server take tens of seconds to stop and crashes it under a low watcher
+			// limit, and a build into dist/ would reload the page
+			watch: {
+				ignored: (filePath) => /^(node_modules|dist)([\\/]|$)/.test(path.relative(__dirname, filePath)),
 			},
+		},
+		// index.html loads dist/Main.js, so serve the in-memory bundle there
+		// instead of the files that an earlier build left in dist/
+		devMiddleware: {
+			publicPath: '/dist/',
+		},
+		compress: true,
+		port: 9000,
+	},
+	module: {
+		rules: [
 			{
-				test: /\.json$/,
-				loader: "json-loader"
-			},
-			{
-				test: /\.(png|gif)$/,
-				loader: "url-loader",
+				test: /\.s[ac]ss$/i,
+				use: [
+					// Creates `style` nodes from JS strings
+					"style-loader",
+					// Translates CSS into CommonJS
+					"css-loader",
+					// Compiles Sass to CSS
+					"sass-loader",
+				],
 			}
 		]
-	},
+	}
 };

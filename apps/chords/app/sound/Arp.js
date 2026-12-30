@@ -14,9 +14,11 @@
  * limitations under the License.
  */
 
-define(["Tone/event/Sequence", "Tone/core/Transport", "sound/Player"], 
-	function (Sequence, Transport, Player) {
 
+
+define(["tone", "./Player"], function (Tone, Player) {
+        const Sequence = Tone.Sequence;
+        const Transport = Tone.Transport;
 	var Arp = function(delayTime, lowestNote, highestNote){
 
 		this.delayTime = delayTime;
@@ -53,9 +55,9 @@ define(["Tone/event/Sequence", "Tone/core/Transport", "sound/Player"],
 
 	Arp.prototype._tick = function(time, index){
 		if (this._notes.length > index){
-			if (this.player.loaded){
+			// if (this.player.loaded){
 				this.player.triggerAttackRelease(this._notes[index], this.delayTime * 2.5, time);
-			}
+			// }
 		}
 	};
 

@@ -1,4 +1,4 @@
-@import "common.scss";
+@use "common.scss" as *;
 
 $sliderWidth: 50px;
 $handleSize : 30px;
@@ -15,13 +15,13 @@ $blue: rgb(30, 170, 241);
 
 	#Left {
 		right: 50%;
-		margin-right: $sliderWidth/2 + $labelMargin;
+		margin-right: calc($sliderWidth / 2 + $labelMargin);
 		text-align: right;
 	}
 
 	#Right {
 		left: 50%;
-		margin-left: $sliderWidth/2 + $labelMargin;
+		margin-left: calc($sliderWidth / 2 + $labelMargin);
 		text-align: left;
 	}
 
@@ -34,7 +34,7 @@ $blue: rgb(30, 170, 241);
 		color: $grey;
 		font-size: $railHeight;
 		line-height: $labelHeight;
-		margin-top: -$labelHeight/2;
+		margin-top: calc(-1 * $labelHeight / 2);
 		transition: color $transitionTime;
 	}
 
@@ -48,8 +48,8 @@ $blue: rgb(30, 170, 241);
 		top: 50%;
 		width: $sliderWidth;
 		height: $handleSize;
-		margin-left: -$sliderWidth/2;
-		margin-top: -$handleSize/2;
+		margin-left: calc(-1 * $sliderWidth / 2);
+		margin-top: calc(-1 * $handleSize / 2);
 		cursor: pointer;
 
 		#Rail, #Handle {
@@ -61,22 +61,22 @@ $blue: rgb(30, 170, 241);
 			top: 50%;
 			width: 100%;
 			height: $railHeight;
-			margin-top: -$railHeight/2;
-			border-radius: $railHeight/2!important;
+			margin-top: calc(-1 * $railHeight / 2);
+			border-radius: calc($railHeight / 2)!important;
 			background-color: $lightBlue;
 			background-color: $lightBlue;
-			border-top-left-radius: $railHeight/2;
-			border-bottom-left-radius: $railHeight/2;
+			border-top-left-radius: calc($railHeight / 2);
+			border-bottom-left-radius: calc($railHeight / 2);
 
 		}
 
 		#Handle {
 			position: absolute;
-			margin-top: -$handleSize/2;
+			margin-top: calc(-1 * $handleSize / 2);
 			top: 50%;
 			height: $handleSize;
 			width: $handleSize;
-			border-radius: $handleSize/2;
+			border-radius: calc($handleSize / 2);
 			background-color: $blue;
 			transition: left $transitionTime, margin-left $transitionTime;
 			margin-left: 0px;

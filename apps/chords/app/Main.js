@@ -15,8 +15,8 @@
  */
 
 require(["domready", "main.scss", "interface/Piano", "sound/Arp",
-	"interface/Toggle", "StartiOS", "Translation"], 
-	function(domready, mainStyle, Piano, Arp, Toggle, StartiOS, Translation){
+	"interface/Toggle", "Start", "Translation", "Touchstart"], 
+	function(domready, mainStyle, Piano, Arp, Toggle, Start, Translation){
 
 	//get the origin
 
@@ -44,7 +44,7 @@ require(["domready", "main.scss", "interface/Piano", "sound/Arp",
 
 			arp.load(function(){
 				window.parent.postMessage("loaded", "*");
-				StartiOS();
+				Start();
 			});
 
 			var toggle = new Toggle(container);
