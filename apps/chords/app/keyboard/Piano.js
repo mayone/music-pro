@@ -130,6 +130,7 @@ define(["keyboard/Key", "style/keyboard.scss", "keyboard/Notes", "data/Colors"],
 		this._canvas.addEventListener("touchstart", this._touchStart.bind(this));
 		this._canvas.addEventListener("touchend", this._touchEnd.bind(this));
 		this._canvas.addEventListener("touchmove", this._touchMove.bind(this));
+		this._canvas.addEventListener("touchcancel", this._mouseLeave.bind(this));
 
 		//size the container initially
 		this._makeKeys();
