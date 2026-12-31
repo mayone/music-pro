@@ -59,15 +59,17 @@ export function filesLoadedBy(html, pagePath) {
   const tags = html.matchAll(/<(?:script|img|link)\b[^>]*?\s(?:src|href)=(?:"([^"]+)"|'([^']+)'|([^\s"'>]+))/g)
   return [...tags]
     .map(([, double, single, bare]) => new URL(double ?? single ?? bare, page))
-    .filter(({ origin }) => origin === page.origin)
+    .filter(({ origin, pathname }) => origin === page.origin && !pathname.endsWith('/'))
     .map(({ pathname }) => decodeURIComponent(pathname.slice(1)))
 }
 
 export async function checkPages({ outDir, apps }) {
   const published = new Set(await readdir(outDir, { recursive: true }))
+  const servedByHost = (file) => file.includes('/') && !published.has(file.split('/')[0])
   for (const { name } of apps) {
     const html = await readFile(join(outDir, name, 'index.html'), 'utf8')
     for (const file of filesLoadedBy(html, `/${name}/`)) {
+      if (servedByHost(file)) continue
       if (!published.has(normalize(file))) throw new Error(`${name}/index.html loads ${file}, but it is not in out/`)
       if ((await stat(join(outDir, file))).size === 0) throw new Error(`${name}/index.html loads ${file}, but it is empty`)
     }

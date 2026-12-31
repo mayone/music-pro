@@ -187,6 +187,13 @@ test('filesLoadedBy lists the scripts, styles and pictures from this site', () =
   assert.deepEqual(filesLoadedBy(html, '/app/'), ['app/style.css', 'app/dist/Main.js', 'app/dist/vendor.js', 'site picture.svg'])
 })
 
+test('filesLoadedBy leaves out links to pages', () => {
+  const html = `
+    <link rel="canonical" href="/app/"><link rel="home" href="/">
+    <link rel="alternate" hreflang="zh-Hant" href="?lang=zh"><link rel="icon" href="icon.png">`
+  assert.deepEqual(filesLoadedBy(html, '/app/'), ['app/icon.png'])
+})
+
 async function pageThatLoads(t, script, body) {
   const { root, dirs } = await fixture(t)
   await writeFile(join(root, 'apps/parts/index.html'), `<script src="${script}"></script>`)
@@ -203,6 +210,19 @@ test('checkPages rejects a page that loads a script with another name or letter 
   for (const script of ['dist/build/Bundle.js', 'dist/build/main.js']) {
     const dirs = await pageThatLoads(t, script, 'start()')
     await assert.rejects(checkPages(dirs), new RegExp(`parts/index\\.html loads parts/${script}, but it is not in out/`))
+  }
+})
+
+test('checkPages accepts a script that the host serves from a folder outside the site', async (t) => {
+  for (const script of ['/_vercel/insights/script.js', '/a1b2c3d4e5f6/script.js']) {
+    await checkPages(await pageThatLoads(t, script, 'start()'))
+  }
+})
+
+test('checkPages rejects a missing file at the site root or in another app', async (t) => {
+  for (const script of ['gone.js', 'parts/gone.js', 'whole/gone.js']) {
+    const dirs = await pageThatLoads(t, `/${script}`, 'start()')
+    await assert.rejects(checkPages(dirs), new RegExp(`loads ${script}, but it is not in out/`))
   }
 })
 
