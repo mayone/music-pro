@@ -20,7 +20,11 @@ import createFBO from 'gl-fbo'
 import triangle from 'a-big-triangle'
 import _ from 'lodash'
 import math from './math'
-const glsl = require('glslify')
+import aastep from 'glsl-aastep/index.glsl'
+import identityVert from './identity-vert.glsl'
+import dotsFrag from './dots-frag.glsl'
+import quadVert from './quad-vert.glsl'
+import quadFrag from './quad-frag.glsl'
 
 let shader,
 	vertexBuffer,
@@ -49,8 +53,8 @@ export default function( gl, t, delta, freq, amp, radius, size, scale, focus, ge
 		// console.log( 'sdfs' )
 		
 
-		shader = createShader( gl, glsl( './identity-vert.glsl'), glsl( './dots-frag.glsl'))
-		quadShader = createShader( gl, glsl( './quad-vert.glsl'), glsl( './quad-frag.glsl'))
+		shader = createShader( gl, identityVert, dotsFrag.replace( '#include <aastep>', aastep ))
+		quadShader = createShader( gl, quadVert, quadFrag)
 
 		vertexBuffer = createBuffer( gl, vertices )
 
