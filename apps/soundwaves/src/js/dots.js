@@ -18,7 +18,6 @@ import createShader from 'gl-shader'
 import createBuffer from 'gl-buffer'
 import createFBO from 'gl-fbo'
 import triangle from 'a-big-triangle'
-import _ from 'lodash'
 import math from './math'
 import { wholePixels } from './frame-steps.mjs'
 import aastep from 'glsl-aastep/index.glsl'
@@ -42,7 +41,7 @@ let lookupVertex = v => [ (v%N)/N + offset, ((v/N)|0)/N + offset ],
 	indexVertex = v => N*v[1]+v[0],
 	centerVertices = v => v * 2.0 - 1.0
 
-let vertices = _.flatten( _.range( N*N ).map( lookupVertex ))
+let vertices = Array.from({ length: N*N }, ( _, v ) => lookupVertex( v )).flat()
 	vertices = vertices.map( centerVertices )
 
 let indexOffset = indexVertex([19, 15])
