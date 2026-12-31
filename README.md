@@ -47,7 +47,7 @@ A shorter string vibrates faster and makes a higher note. The strings here are d
 
 ## Build the site
 
-The site needs Node.js 26 and pnpm 12.29.0. `pnpm build` at the repo root builds every app listed in `scripts/apps.mjs` and puts the whole site, with the landing page from `site/`, into `out/`. `pnpm test` runs the tests in `tests/`. GitHub Actions runs them on every pull request and on every push to `main`.
+The site needs Node.js 26 and pnpm 12.29.0. `pnpm build` at the repo root builds every app listed in `scripts/apps.mjs` and puts the whole site, with the landing page from `site/`, into `out/`. The build stops when an app page loads a file from this site that is missing from `out/` or empty. `pnpm test` runs the tests in `tests/`. GitHub Actions runs them on every pull request and on every push to `main`.
 
 The Song Maker tests need the packages that `pnpm build` installs. Run `pnpm build` once before `pnpm test`.
 
