@@ -22,6 +22,7 @@ import math from './math'
 import Piano from './keyboard/Piano'
 import heldNotes from './held-notes.mjs'
 import { ease, framesIn } from './frame-steps.mjs'
+import risingTimes from './rising-times.mjs'
 import Start from './Start'
 import Touchstart from './Touchstart'
 
@@ -191,17 +192,20 @@ if (gl) {
 
 	let showWave = (note) => frequency = Tone.Frequency(note) * 0.0005
 
+	// Tone throws when two notes start at the same time, so each call gets a later one.
+	let nextTime = risingTimes(() => Tone.now())
+
 	let notes = heldNotes({
 		play(note) {
 			showWave(note)
-			synth.triggerAttack(note)
+			synth.triggerAttack(note, nextTime())
 		},
 		change(note) {
 			showWave(note)
-			synth.setNote(note)
+			synth.setNote(note, nextTime())
 		},
 		stop() {
-			synth.triggerRelease()
+			synth.triggerRelease(nextTime())
 		},
 	})
 
