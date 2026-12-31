@@ -17,46 +17,20 @@ limitations under the License.
 
 import background from './dots'
 import createContext from 'webgl-context'
-// import tone from 'tone'
 import * as Tone from 'tone'
 import math from './math'
 import Piano from './piano'
-import StartAudioContext from './start-audio-context'
+import './Touchstart'
 
 
 let gl = createContext({ alpha: true, premultipliedAlpha: false })
 let TWOPI = Math.PI * 2.0
 
 // Tone.Master.mute = true
-Tone.context.resume()
 
 if (gl) {
 	// IOS Shim
 	window.parent.postMessage("loaded", "*");
-	//send the ready message to the parent
-	var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-	//full screen button on iOS
-	if (isIOS) {
-		Tone.startMobile()
-
-		//make a full screen element and put it in front
-		// var iOSTapper = document.createElement("div");
-		// iOSTapper.id = "iOSTap";
-		document.body.addEventListener("touchstart", function (e) {
-			console.log('sdfsd')
-			e.preventDefault();
-		});
-		// iOSTapper.style.zIndex = 100
-		// document.body.appendChild(iOSTapper);
-		StartAudioContext.setContext(Tone.context);
-		StartAudioContext.on(document.body);
-		StartAudioContext.onStarted(function () {
-			// iOSTapper.remove();
-			window.parent.postMessage("ready", "*");
-		});
-	} else {
-		window.parent.postMessage("ready", "*");
-	}
 
 	// Need some AA, so enable standard derivatives
 	gl.getExtension('OES_standard_derivatives')
@@ -80,7 +54,7 @@ if (gl) {
 
 	let isFocused = false
 
-	face.addEventListener('click', () => isFocused = !isFocused)
+	face.onclick = () => isFocused = !isFocused
 
 	// Add to DOM
 	document.querySelector('#content').appendChild(gl.canvas)
@@ -210,19 +184,35 @@ if (gl) {
 
 	let piano = new Piano(document.querySelector("#keys"));
 
-	const gain = new Tone.Gain();
-	// let frequency = 0;
 	piano.onkeydown = function (note) {
-		piano.keyDown(note);
-
-		frequency = gain.toFrequency(note) * 0.0005
-		synth.triggerAttack(note)
+		try {
+			Tone.start(); // start the audio context if it's not already started
+			piano.keyDown(note);
+			frequency = Tone.Frequency(note) * 0.0005
+			synth.triggerAttack(note)
+		} catch (error) {
+			console.log("error in piano.onkeydown", error);
+		}
 	};
 
 	piano.onkeyup = function (note) {
-		piano.keyUp(note);
-		synth.triggerRelease()
+		try {
+			piano.keyUp(note);
+			synth.triggerRelease()
+		} catch (error) {
+			console.log("error in piano.onkeyup", error);
+		}
 	};
+
+	// Pause app when browser is minimized or tab is changed
+	document.addEventListener("visibilitychange", function () {
+		if (document.visibilityState == "hidden") {
+			piano._notes.forEach(function (note) {
+				piano.keyUp(note);
+				synth.triggerRelease();
+			});
+		}
+	});
 
 	piano.setHighlightColor("#00b6ee");
 

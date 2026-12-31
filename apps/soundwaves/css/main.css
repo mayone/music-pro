@@ -41,6 +41,7 @@ canvas.active{
     width: 100px;
     right: 0px;
     bottom: 20.5%;
+    cursor: pointer;
 }
 
 .face > img {

@@ -30,8 +30,8 @@ importers:
         specifier: 4.17.21
         version: 4.17.21
       tone:
-        specifier: 14.7.58
-        version: 14.7.58
+        specifier: 14.7.68
+        version: 14.7.68
       webgl-context:
         specifier: ^2.2.0
         version: 2.2.0
@@ -1071,8 +1071,8 @@ packages:
     resolution: {integrity: sha512-o5sSPKEkg/DIQNmH43V0/uerLrpzVedkUh8tGNvaeXpfpuwjKenlSox/2O/BTlZUtEe+JG7s5YhEz608PlAHRA==}
     engines: {node: '>=0.6'}
 
-  tone@14.7.58:
-    resolution: {integrity: sha512-OzXsCkmaU/tLcNBc4M4dzHAjBzUGm+29DbWmAkAcCvpzWkLqo61RTcJa8tmS63F/7JHPiAJEOpuInMXw3mCvIg==}
+  tone@14.7.68:
+    resolution: {integrity: sha512-DQbCvBzFQqxk12pz3RtVskqyLZq4RTw8LCdi6j4Yg+N/FMkyjvD1XUQDUFHvhGUp7LAj/zmxcYIFhyiRJBstYA==}
 
   tree-dump@1.1.0:
     resolution: {integrity: sha512-rMuvhU4MCDbcbnleZTFezWsaZXRFemSqAM+7jPnzUl1fo9w3YEKOxAeui0fz3OI4EU4hf23iyA7uQRVko+UaBA==}
@@ -2266,7 +2266,7 @@ snapshots:
 
   toidentifier@1.0.1: {}
 
-  tone@14.7.58:
+  tone@14.7.68:
     dependencies:
       standardized-audio-context: 25.3.77
       tslib: 2.9.1

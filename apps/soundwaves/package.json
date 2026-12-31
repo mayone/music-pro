@@ -23,7 +23,7 @@
     "gl-shader": "4.2.1",
     "glsl-aastep": "^1.0.1",
     "lodash": "4.17.21",
-    "tone": "14.7.58",
+    "tone": "14.7.68",
     "webgl-context": "^2.2.0"
   }
 }
