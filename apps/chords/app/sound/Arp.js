@@ -24,11 +24,11 @@ define(["tone", "./Player"], function (Tone, Player) {
 		this.delayTime = delayTime;
 
 		/**
-		 * The notes to play
+		 * The chords to play, each with its notes and start time
 		 * @type {Array}
 		 * @private
 		 */
-		this._notes = [];
+		this._chords = [];
 
 		this.seq = new Sequence(this._tick.bind(this), [Infinity, 0, 1, 2], delayTime).start(0);
 		this.seq.loop = false;
@@ -44,8 +44,7 @@ define(["tone", "./Player"], function (Tone, Player) {
 		if (Transport.state === "started"){
 			Transport.ticks = 0;
 		}
-		this._notes = notes;
-		this._chordStart = Tone.now();
+		this._chords.push({ notes: notes, start: Tone.now() });
 		Transport.start();
 	};
 
@@ -55,9 +54,13 @@ define(["tone", "./Player"], function (Tone, Player) {
 	};
 
 	Arp.prototype._tick = function(time, index){
-		if (this._notes.length > index && time >= this._chordStart){
+		while (this._chords.length > 1 && this._chords[1].start <= time){
+			this._chords.shift();
+		}
+		var notes = this._chords[0].notes;
+		if (notes.length > index){
 			if (this.player.loaded){
-				this.player.triggerAttackRelease(this._notes[index], this.delayTime * 2.5, time);
+				this.player.triggerAttackRelease(notes[index], this.delayTime * 2.5, time);
 			}
 		}
 	};
