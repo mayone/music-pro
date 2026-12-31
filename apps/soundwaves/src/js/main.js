@@ -19,7 +19,7 @@ import background from './dots'
 import createContext from 'webgl-context'
 import * as Tone from 'tone'
 import math from './math'
-import Piano from './piano'
+import Piano from './keyboard/Piano'
 import './Touchstart'
 
 
