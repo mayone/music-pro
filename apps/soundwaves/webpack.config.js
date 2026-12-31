@@ -1,4 +1,5 @@
 const path = require('path');
+const { bundledLicenses } = require('../../scripts/bundled-licenses.mjs');
 
 module.exports = {
 	entry: {
@@ -32,6 +33,7 @@ module.exports = {
 		compress: true,
 		port: 9000,
 	},
+	plugins: [bundledLicenses('licenses.txt')],
 	module: {
 		rules: [
 			{

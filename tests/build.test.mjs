@@ -17,7 +17,7 @@ const SAMPLE_APPS = [
 
 const NOT_NEEDED_ONLINE = [
   'app', 'src', 'style', 'fonts', 'images', 'third_party', 'patches', 'node_modules',
-  'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'webpack.config.js', 'README.md', 'CHANGES.md',
+  'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'webpack.config.js', 'README.md', 'CHANGES.md', 'render.png',
 ]
 
 const PAGE_COMES_FROM_BUILD = ['songmaker']
