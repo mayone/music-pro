@@ -52,6 +52,7 @@
     { "src": "^/harmonics$", "status": 308, "headers": { "Location": "/harmonics/" } },
     { "src": "^/strings$", "status": 308, "headers": { "Location": "/strings/" } },
     { "src": "^/chords$", "status": 308, "headers": { "Location": "/chords/" } },
+    { "src": "^/soundwaves$", "status": 308, "headers": { "Location": "/soundwaves/" } },
     { "handle": "filesystem" },
     { "src": "^/songmaker/(song|embed)/\\d+/?$", "dest": "/songmaker/index.html" }
   ]

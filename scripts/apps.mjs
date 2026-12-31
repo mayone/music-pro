@@ -6,4 +6,5 @@ export const APPS = [
   { name: 'harmonics', copy: [{ from: 'index.html' }, { from: 'js' }, { from: 'dist' }, { from: 'LICENSE' }] },
   { name: 'strings', copy: [{ from: 'index.html' }, { from: 'js' }, { from: 'dist' }, { from: 'audio' }, { from: 'LICENSE' }] },
   { name: 'chords', copy: [{ from: 'index.html' }, { from: 'dist' }, { from: 'audio' }, { from: 'LICENSE' }] },
+  { name: 'soundwaves', copy: [{ from: 'index.html' }, { from: 'css' }, { from: 'media' }, { from: 'dist' }, { from: 'LICENSE' }] },
 ]

@@ -1,30 +1,24 @@
-# SoundWaves
-- Soundwaves is an audio experiment that attempts to visualise the underlying properties of a sound wave.
+# Sound Waves
+
+Sound Waves is an audio experiment that attempts to visualise the underlying properties of a sound wave.
 
 ![SoundWaves](./render.png)
 
-The experiments uses [Tone.js](https://github.com/Tonejs/Tone.js) and WebGL.
+The experiment uses [Tone.js](https://github.com/Tonejs/Tone.js) and WebGL.
 
----
+It requires Node.js 22.15 or later and pnpm to build (tested with Node.js 26 and pnpm 12).
 
-## Prerequisites
-- Piano Roll requires node, npm and gulp to build
+## Build
 
-#### Install gulp
-```sh
-npm install -g gulp
-```
+1. `pnpm install` to install all the dependencies
+2. `pnpm build` to build the production code
 
----
+## Run
 
-## Build and run
-1. `npm install` to install all the dependencies
-2. `gulp` to build andrun
+1. `pnpm start` to run dev server locally
+2. Go to http://localhost:9000/
 
----
-
-## Exception Handling
-- [Installation notes for macOS Catalina (v10.15)](https://github.com/nodejs/node-gyp/blob/master/macOS_Catalina.md)
+To host the production build, serve `index.html`, `css/`, `media/` and `dist/` from a web server.
 
 ## License
 

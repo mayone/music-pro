@@ -18,9 +18,13 @@ import createShader from 'gl-shader'
 import createBuffer from 'gl-buffer'
 import createFBO from 'gl-fbo'
 import triangle from 'a-big-triangle'
-import _ from 'lodash'
 import math from './math'
-const glsl = require('glslify')
+import { wholePixels } from './frame-steps.mjs'
+import aastep from 'glsl-aastep/index.glsl'
+import identityVert from './identity-vert.glsl'
+import dotsFrag from './dots-frag.glsl'
+import quadVert from './quad-vert.glsl'
+import quadFrag from './quad-frag.glsl'
 
 let shader,
 	vertexBuffer,
@@ -37,20 +41,21 @@ let lookupVertex = v => [ (v%N)/N + offset, ((v/N)|0)/N + offset ],
 	indexVertex = v => N*v[1]+v[0],
 	centerVertices = v => v * 2.0 - 1.0
 
-let vertices = _.flatten( _.range( N*N ).map( lookupVertex ))
+let vertices = Array.from({ length: N*N }, ( _, v ) => lookupVertex( v )).flat()
 	vertices = vertices.map( centerVertices )
 
 let indexOffset = indexVertex([19, 15])
+let trailStep = wholePixels()
 console.log( )
 
-export default function( gl, t, delta, freq, amp, radius, size, scale, focus, getDimension, offset, isFocused ){
+export default function( gl, t, frames, freq, amp, radius, size, scale, focus, getDimension, offset, isFocused ){
 
 	if( !shader ){
 		// console.log( 'sdfs' )
 		
 
-		shader = createShader( gl, glsl( './identity-vert.glsl'), glsl( './dots-frag.glsl'))
-		quadShader = createShader( gl, glsl( './quad-vert.glsl'), glsl( './quad-frag.glsl'))
+		shader = createShader( gl, identityVert, dotsFrag.replace( '#include <aastep>', aastep ))
+		quadShader = createShader( gl, quadVert, quadFrag)
 
 		vertexBuffer = createBuffer( gl, vertices )
 
@@ -127,7 +132,9 @@ export default function( gl, t, delta, freq, amp, radius, size, scale, focus, ge
 			// }
 
 				quadShader.bind()
-				quadShader.uniforms.uOffset = [0.005, 0 ]
+				// The trail texture is not smoothed, so it can only move by whole pixels
+				let trailSpeed = Math.round( 0.005 * dimension[2] )
+				quadShader.uniforms.uOffset = [ trailStep( trailSpeed * frames ) / dimension[2], 0 ]
 				quadShader.uniforms.uFadeEnd = 0
 				quadShader.uniforms.uFadeStart = 0
 				quadShader.uniforms.uTex = prevState.color[0].bind()

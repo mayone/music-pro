@@ -27,7 +27,7 @@ limitations under the License.
 	#extension GL_OES_standard_derivatives : enable
 #endif
 
-#pragma glslify: aa = require(glsl-aastep);
+#include <aastep>
 
 uniform vec4 uColor;
 uniform float uOpacity;
@@ -40,7 +40,7 @@ void main(){
 	// float focus = mix( 0.3, 1.0, uFocus );
 	
 	float value = length( 0.5 - gl_PointCoord.xy );
-	value = 1.0 - aa( 0.4, value );
+	value = 1.0 - aastep( 0.4, value );
 	gl_FragColor = mix( vec4( 1.0 ), uColor, uOpacity );
 	gl_FragColor.a = value;// * uOpacity;
 
