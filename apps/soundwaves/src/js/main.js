@@ -21,6 +21,7 @@ import * as Tone from 'tone'
 import math from './math'
 import Piano from './keyboard/Piano'
 import heldNotes from './held-notes.mjs'
+import { ease, framesIn } from './frame-steps.mjs'
 import Start from './Start'
 import Touchstart from './Touchstart'
 
@@ -130,17 +131,17 @@ if (gl) {
 
 		// t - tom,e
 		let now = t * timeScale
-		let delta = now - time
+		let frames = framesIn((now - time) / timeScale)
 		time = now
 		// time = t * timeScale
 
 		// console.log( synth.now()  )
 
 		// Draw the dots
-		focus += ((isFocused ? 1.0 : 0.0) - focus) * 0.1
-		scale += ((isFocused ? 3.0 : 1.0) - scale) * 0.1
-		pOffset += ((isFocused ? .5 : 0.0) - pOffset) * 0.1
-		background(gl, time, delta, frequency, amplitude, 100.0, size, scale, focus, getViewport, pOffset, Math.abs(1.0 - focus) <= 0.01)
+		focus = ease(focus, isFocused ? 1.0 : 0.0, frames)
+		scale = ease(scale, isFocused ? 3.0 : 1.0, frames)
+		pOffset = ease(pOffset, isFocused ? .5 : 0.0, frames)
+		background(gl, time, frames, frequency, amplitude, 100.0, size, scale, focus, getViewport, pOffset, Math.abs(1.0 - focus) <= 0.01)
 
 
 		// Add a little head wobble

@@ -20,6 +20,7 @@ import createFBO from 'gl-fbo'
 import triangle from 'a-big-triangle'
 import _ from 'lodash'
 import math from './math'
+import { wholePixels } from './frame-steps.mjs'
 import aastep from 'glsl-aastep/index.glsl'
 import identityVert from './identity-vert.glsl'
 import dotsFrag from './dots-frag.glsl'
@@ -45,9 +46,10 @@ let vertices = _.flatten( _.range( N*N ).map( lookupVertex ))
 	vertices = vertices.map( centerVertices )
 
 let indexOffset = indexVertex([19, 15])
+let trailStep = wholePixels()
 console.log( )
 
-export default function( gl, t, delta, freq, amp, radius, size, scale, focus, getDimension, offset, isFocused ){
+export default function( gl, t, frames, freq, amp, radius, size, scale, focus, getDimension, offset, isFocused ){
 
 	if( !shader ){
 		// console.log( 'sdfs' )
@@ -131,7 +133,9 @@ export default function( gl, t, delta, freq, amp, radius, size, scale, focus, ge
 			// }
 
 				quadShader.bind()
-				quadShader.uniforms.uOffset = [0.005, 0 ]
+				// The trail texture is not smoothed, so it can only move by whole pixels
+				let trailSpeed = Math.round( 0.005 * dimension[2] )
+				quadShader.uniforms.uOffset = [ trailStep( trailSpeed * frames ) / dimension[2], 0 ]
 				quadShader.uniforms.uFadeEnd = 0
 				quadShader.uniforms.uFadeStart = 0
 				quadShader.uniforms.uTex = prevState.color[0].bind()
