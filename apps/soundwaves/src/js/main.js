@@ -20,6 +20,7 @@ import createContext from 'webgl-context'
 import * as Tone from 'tone'
 import math from './math'
 import Piano from './keyboard/Piano'
+import heldNotes from './held-notes.mjs'
 import Start from './Start'
 import Touchstart from './Touchstart'
 
@@ -187,11 +188,26 @@ if (gl) {
 
 	let piano = new Piano(document.querySelector("#keys"));
 
+	let showWave = (note) => frequency = Tone.Frequency(note) * 0.0005
+
+	let notes = heldNotes({
+		play(note) {
+			showWave(note)
+			synth.triggerAttack(note)
+		},
+		change(note) {
+			showWave(note)
+			synth.setNote(note)
+		},
+		stop() {
+			synth.triggerRelease()
+		},
+	})
+
 	piano.onkeydown = function (note) {
 		try {
 			piano.keyDown(note);
-			frequency = Tone.Frequency(note) * 0.0005
-			synth.triggerAttack(note)
+			notes.press(note)
 		} catch (error) {
 			console.log("error in piano.onkeydown", error);
 		}
@@ -199,8 +215,8 @@ if (gl) {
 
 	piano.onkeyup = function (note) {
 		try {
-			piano.keyUp(note);
-			synth.triggerRelease()
+			notes.release(note)
+			if (!notes.isHeld(note)) piano.keyUp(note);
 		} catch (error) {
 			console.log("error in piano.onkeyup", error);
 		}

@@ -91,27 +91,7 @@ define(["./Key", "./Notes", "../data/Colors"], function(Key, Notes, Colors){
 		 */
 		this._isMouseDown = false;
 
-		/**
-		 * Flag if the touch was moved
-		 * @type {Boolean}
-		 * @private
-		 */
-		this._touchDragged = false;
-
-		/**
-		 * Flag if the context started callback
-		 * was invoked.
-		 * @type {Boolean}
-		 * @private
-		 */
-		this._contextStarted = false;
-
-		/**
-		 * The highlighted keys
-		 * @type {Array}
-		 * @private
-		 */
-		this._highlightedKeys = [];
+		this._pressedKeys = new Map();
 
 		/**
 		 * the highlight color
@@ -127,10 +107,10 @@ define(["./Key", "./Notes", "../data/Colors"], function(Key, Notes, Colors){
 		this._canvas.addEventListener("mousemove", this._mouseMove.bind(this));
 		this._canvas.addEventListener("mouseup", this._mouseUp.bind(this));
 		this._canvas.addEventListener("mouseleave", this._mouseLeave.bind(this));
-		this._canvas.addEventListener("touchstart", this._touchStart.bind(this));
+		this._canvas.addEventListener("touchstart", this._touchMove.bind(this));
 		this._canvas.addEventListener("touchend", this._touchEnd.bind(this));
 		this._canvas.addEventListener("touchmove", this._touchMove.bind(this));
-		this._canvas.addEventListener("touchcancel", this.releaseAll.bind(this));
+		this._canvas.addEventListener("touchcancel", this._touchEnd.bind(this));
 		// The menu takes the mouseup, also after a ctrl-click on a Mac
 		this._canvas.addEventListener("contextmenu", this.releaseAll.bind(this));
 
@@ -141,9 +121,6 @@ define(["./Key", "./Notes", "../data/Colors"], function(Key, Notes, Colors){
 		//callback events
 		this.onkeydown = function(){};
 		this.onkeyup = function(){};
-
-		//callback if the context can be started
-		this.oncontextstart = function(){};
 	};
 
 	/**
@@ -259,98 +236,37 @@ define(["./Key", "./Notes", "../data/Colors"], function(Key, Notes, Colors){
 	///////////////////////////////////////////////////////////////////////////
 
 	Piano.prototype._mouseDown = function(e){
-		//test collisions
 		e.preventDefault();
-		if (e.button !== 0){
-			return;
-		}
-		var key = this._getCollision(e.offsetX, e.offsetY);
-		this._isMouseDown = true;
-		if (key){
-			this._highlightedKeys.push(key);
-			this.onkeydown(key.note);
+		if (e.button === 0){
+			this._isMouseDown = true;
+			this._moveTo("mouse", this._getCollision(e.offsetX, e.offsetY));
 		}
 	};
 
 	Piano.prototype._mouseUp = function(e){
-		//test collisions
 		e.preventDefault();
-		if (e.button !== 0){
-			return;
-		}
-		var key = this._getCollision(e.offsetX, e.offsetY);
-		this._isMouseDown = false;
-		if (key){
-			this._highlightedKeys.splice(this._highlightedKeys.indexOf(key), 1);
-			this.onkeyup(key.note);
+		if (e.button === 0){
+			this._isMouseDown = false;
+			this._moveTo("mouse", undefined);
 		}
 	};
 
 	Piano.prototype._mouseLeave = function(e){
-		//test collisions
 		e.preventDefault();
-		this.releaseAll();
-	};
-
-	Piano.prototype.releaseAll = function(){
 		this._isMouseDown = false;
-		for (var i = 0; i < this._highlightedKeys.length; i++){
-			this.onkeyup(this._highlightedKeys[i].note);
-		}
-		this._highlightedKeys = [];
+		this._moveTo("mouse", undefined);
 	};
 
 	Piano.prototype._mouseMove = function(e){
 		if (this._isMouseDown){
 			e.preventDefault();
-			var key = this._getCollision(e.offsetX, e.offsetY);
-			//if it's not already down
-			if (this._highlightedKeys.indexOf(key) === -1){
-				//unhighlight the current key
-				for (var i = 0; i < this._highlightedKeys.length; i++){
-					this.onkeyup(this._highlightedKeys[i].note);
-				}
-				this._highlightedKeys = [];
-				if (key){
-					this._highlightedKeys.push(key);
-					this.onkeydown(key.note);
-				}
-			}
+			this._moveTo("mouse", this._getCollision(e.offsetX, e.offsetY));
 		}
 	};
 
-	Piano.prototype._touchStart = function(e){
-		e.preventDefault();
-		var parentOffset = this._container.getBoundingClientRect();
-		var touches = e.changedTouches;
-		for (var i = 0; i < touches.length; i++){
-			var touch = touches[i];
-			var key = this._getCollision(touch.clientX - parentOffset.left, touch.clientY - parentOffset.top);
-			if (key){
-				this._highlightedKeys.push(key);
-				this.onkeydown(key.note);
-			}			
-		}
-		this._touchDragged = false;
-	};
-
-	Piano.prototype._touchEnd = function(e){
-		e.preventDefault();
-		var parentOffset = this._container.getBoundingClientRect();
-		var touches = e.changedTouches;
-		for (var i = 0; i < touches.length; i++){
-			var touch = touches[i];
-			var key = this._getCollision(touch.clientX - parentOffset.left, touch.clientY - parentOffset.top);
-			if (key){
-				this._highlightedKeys.splice(this._highlightedKeys.indexOf(key), 1);
-				this.onkeyup(key.note);
-			}			
-		}
-		if (!this._touchDragged && !this._contextStarted){
-			this._contextStarted = true;
-			this.oncontextstart();
-		}
-	};
+	///////////////////////////////////////////////////////////////////////////
+	// TOUCH EVENTS
+	///////////////////////////////////////////////////////////////////////////
 
 	Piano.prototype._touchMove = function(e){
 		e.preventDefault();
@@ -358,22 +274,42 @@ define(["./Key", "./Notes", "../data/Colors"], function(Key, Notes, Colors){
 		var touches = e.changedTouches;
 		for (var i = 0; i < touches.length; i++){
 			var touch = touches[i];
-			var key = this._getCollision(touch.clientX - parentOffset.left, touch.clientY - parentOffset.top);
-			//if it's not already down
-			if (this._highlightedKeys.indexOf(key) === -1){
-				//unhighlight the current key
-				for (var j = 0; j < this._highlightedKeys.length; j++){
-					this.onkeyup(this._highlightedKeys[j].note);
-				}
-				this._highlightedKeys = [];
-				if (key){
-					this._highlightedKeys.push(key);
-					this.onkeydown(key.note);
-				}
-			}	
+			this._moveTo(touch.identifier, this._getCollision(touch.clientX - parentOffset.left, touch.clientY - parentOffset.top));
 		}
-		//flag that the touch moved
-		this._touchDragged = true;
+	};
+
+	Piano.prototype._touchEnd = function(e){
+		e.preventDefault();
+		var touches = e.changedTouches;
+		for (var i = 0; i < touches.length; i++){
+			this._moveTo(touches[i].identifier, undefined);
+		}
+	};
+
+	///////////////////////////////////////////////////////////////////////////
+	// PRESSED KEYS
+	///////////////////////////////////////////////////////////////////////////
+
+	Piano.prototype._moveTo = function(pointer, key){
+		var previous = this._pressedKeys.get(pointer);
+		if (key === previous){
+			return;
+		}
+		this._pressedKeys.delete(pointer);
+		if (previous){
+			this.onkeyup(previous.note);
+		}
+		if (key){
+			this._pressedKeys.set(pointer, key);
+			this.onkeydown(key.note);
+		}
+	};
+
+	Piano.prototype.releaseAll = function(){
+		this._isMouseDown = false;
+		Array.from(this._pressedKeys.keys()).forEach(function(pointer){
+			this._moveTo(pointer, undefined);
+		}, this);
 	};
 
 	///////////////////////////////////////////////////////////////////////////
