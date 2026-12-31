@@ -130,6 +130,9 @@ define(["./Key", "./Notes", "../data/Colors"], function(Key, Notes, Colors){
 		this._canvas.addEventListener("touchstart", this._touchStart.bind(this));
 		this._canvas.addEventListener("touchend", this._touchEnd.bind(this));
 		this._canvas.addEventListener("touchmove", this._touchMove.bind(this));
+		this._canvas.addEventListener("touchcancel", this.releaseAll.bind(this));
+		// The menu takes the mouseup, also after a ctrl-click on a Mac
+		this._canvas.addEventListener("contextmenu", this.releaseAll.bind(this));
 
 		//size the container initially
 		this._makeKeys();
@@ -258,6 +261,9 @@ define(["./Key", "./Notes", "../data/Colors"], function(Key, Notes, Colors){
 	Piano.prototype._mouseDown = function(e){
 		//test collisions
 		e.preventDefault();
+		if (e.button !== 0){
+			return;
+		}
 		var key = this._getCollision(e.offsetX, e.offsetY);
 		this._isMouseDown = true;
 		if (key){
@@ -269,6 +275,9 @@ define(["./Key", "./Notes", "../data/Colors"], function(Key, Notes, Colors){
 	Piano.prototype._mouseUp = function(e){
 		//test collisions
 		e.preventDefault();
+		if (e.button !== 0){
+			return;
+		}
 		var key = this._getCollision(e.offsetX, e.offsetY);
 		this._isMouseDown = false;
 		if (key){
@@ -280,6 +289,10 @@ define(["./Key", "./Notes", "../data/Colors"], function(Key, Notes, Colors){
 	Piano.prototype._mouseLeave = function(e){
 		//test collisions
 		e.preventDefault();
+		this.releaseAll();
+	};
+
+	Piano.prototype.releaseAll = function(){
 		this._isMouseDown = false;
 		for (var i = 0; i < this._highlightedKeys.length; i++){
 			this.onkeyup(this._highlightedKeys[i].note);

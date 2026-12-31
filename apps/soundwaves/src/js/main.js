@@ -209,10 +209,7 @@ if (gl) {
 	// Pause app when browser is minimized or tab is changed
 	document.addEventListener("visibilitychange", function () {
 		if (document.visibilityState == "hidden") {
-			piano._notes.forEach(function (note) {
-				piano.keyUp(note);
-				synth.triggerRelease();
-			});
+			piano.releaseAll();
 		}
 	});
 
