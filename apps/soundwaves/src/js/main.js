@@ -52,7 +52,7 @@ if (gl) {
 
 	// faceAsleep.style.display = 'none'
 
-	window.addEventListener('load', function () {
+	document.addEventListener('DOMContentLoaded', function () {
 		face.style.visibility = 'initial'
 		gl.canvas.className += ' active'
 	})
