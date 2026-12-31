@@ -20,8 +20,11 @@ import createContext from 'webgl-context'
 import * as Tone from 'tone'
 import math from './math'
 import Piano from './keyboard/Piano'
-import './Touchstart'
+import Start from './Start'
+import Touchstart from './Touchstart'
 
+Start()
+Touchstart()
 
 let gl = createContext({ alpha: true, premultipliedAlpha: false })
 let TWOPI = Math.PI * 2.0
@@ -186,7 +189,6 @@ if (gl) {
 
 	piano.onkeydown = function (note) {
 		try {
-			Tone.start(); // start the audio context if it's not already started
 			piano.keyDown(note);
 			frequency = Tone.Frequency(note) * 0.0005
 			synth.triggerAttack(note)

@@ -1,7 +1,5 @@
 // Perform mobile touchstart operations
-import * as Tone from 'tone'
-
-(function () {
+export default function Touchstart() {
   var ua = navigator.userAgent;
   var isTouch = ("ontouchstart" in document.documentElement);
   var ios = ua.match(/iPhone|iPad|iPod/i);
@@ -33,7 +31,7 @@ import * as Tone from 'tone'
       innerDiv.style.background = "#707070";
       innerDiv.style.marginTop = "15%";
       innerDiv.style.width = "75%";
-      innerDiv.innerText = "Heads up — if you have your iOS device in Silent Mode, audio playback is affected. \n Tap to disimiss this message.";
+      innerDiv.innerText = "Heads up — if you have your iOS device in Silent Mode, audio playback is affected. \n Tap to dismiss this message.";
     } else {
       outerDiv.style.display = "flex";
       outerDiv.style.alignItems = "center";
@@ -60,21 +58,20 @@ import * as Tone from 'tone'
 
   var start = !ios && isTouch ? document.querySelector("#start") : window;
 
-  // Bugfix: on newer ios, touchstart/touchend events are not enough to resume
-  //         audio context for some reason so we need to use click instead.
   var event = !ios && isTouch ? "touchend" : "click";
 
   // bugfix: add dummy listener to document to enable touch events on iOS
   document.addEventListener(event, function () {});
 
-  start.addEventListener(event, function firstTouch() {
+  function firstTouch() {
     innerDiv.style.display = "none";
     outerDiv.style.display = "none";
 
-    if (Tone.context.state !== "running") {
-      Tone.context.resume();
-    }
-
     start.removeEventListener(event, firstTouch, false);
-  }, false);
-})();
+    start.removeEventListener("click", firstTouch, false);
+  }
+
+  start.addEventListener(event, firstTouch, false);
+  // A touch-screen laptop also has a mouse, which sends a click but no touchend
+  start.addEventListener("click", firstTouch, false);
+}
